@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=13">
+<link rel="stylesheet" href="/assets/site.css?v=15">
 </head>
 <body>
 <main>
@@ -34,11 +34,10 @@
     <h2>Partners</h2>
     <div class="grid" id="partners"></div>
     <div class="actions"><a class="btn" id="partner-cta" href="/apply/?for=partner">Partner with us</a></div>
-    <div class="inline-apply" id="partner-slot"></div>
   </section>
 </main>
 <script src="/assets/ce.js?v=2"></script>
-<script src="/assets/platform.js?v=10"></script>
+<script src="/assets/platform.js?v=12"></script>
 <script>
 CEP.ready.then(function (all) {
   var slug = new URLSearchParams(location.search).get("i");
@@ -55,7 +54,7 @@ CEP.ready.then(function (all) {
   else p.replaceWith(CEP.el("p", "muted", "Partners in " + i.name + " are announced soon."));
   var cta = document.getElementById("partner-cta");
   cta.href = CEP.applyUrl("partner", i.slug);
-  CEP.opener(cta, document.getElementById("partner-slot"), { kind: "partner", industry: i.slug, hash: "partner", heading: "Partner with us in " + i.name });
+  CEP.opener(cta, { kind: "partner", industry: i.slug, hash: "partner", title: "Partner application \u00b7 " + i.name });
 });
 </script>
 </body>

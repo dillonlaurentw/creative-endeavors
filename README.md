@@ -1,7 +1,7 @@
 # Creative Endeavors
 
 The site at [creativeendeavors.xyz](https://creativeendeavors.xyz), served by GitHub Pages from this repository.
-Plain HTML pages: the homepage, Industries (one page per industry, with its program and partners), the Fund and Events. Each part has its own application, built into its page: each industry's program and partner applications on that industry's page, the Fund and investor applications on the Fund page, and all three on the homepage. The questions for each live in `FORMS` in `assets/platform.js`. `/apply/` and `/programs/` only forward old links. Plus the community pages (`/introductions/`, `/partners/`, `/sign-in/`), which are a prebuilt app in `community-assets/`.
+Plain HTML pages: the homepage, Industries (one page per industry, with its program and partners), the Fund and Events. Each part has its own application, opened from a button on its page: each industry's program and partner applications on that industry's page, the Fund and investor applications on the Fund page, and program, Fund and partner on the homepage. An application opens full screen and asks one question at a time (`openApply` in `assets/platform.js`; the questions for each are in `FORMS`). A link ending in `#apply`, `#partner`, `#invest`, `#program`, `#fund` or `#other` opens the matching one. `/apply/` and `/programs/` only forward old links. Plus the community pages (`/introductions/`, `/partners/`, `/sign-in/`), which are a prebuilt app in `community-assets/`.
 Data lives in the site's Supabase project.
 
 ## Manage (`/manage/`)

@@ -161,31 +161,50 @@ button.btn { font: inherit; font-weight: 500; cursor: pointer; }
 .dark .msg.bad { color: #ff8a80; }
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
-/* Applications that open in place, under whatever was clicked. */
-.inline-apply:empty { display: none; }
-.inline-apply { margin-top: 28px; }
-.apply-box { max-width: 44rem; border-top: 1px solid var(--fg); padding-top: 24px; animation: apply-in .2s ease-out; }
-.apply-title { margin: 0 0 6px; font-size: 20px; font-weight: 500; letter-spacing: -0.01em; }
-.apply-note { margin: 0 0 4px; }
-.apply-box .form { margin-top: 18px; }
-.apply-done { padding-bottom: 8px; }
-.apply-done .muted { margin: 0; }
-#fund-form .apply-box, .two .apply-box { border-top: 0; padding-top: 0; }
-#fund-form .apply-box .form { margin-top: 0; }
-.cohort .inline-apply { margin-top: 20px; }
-.btn.is-open { background: var(--fg); color: var(--bg); border-color: var(--fg); }
-.go.is-open { color: var(--muted); }
 .text-link { align-self: center; border-bottom: 1px solid currentColor; }
 .text-link:hover { color: var(--muted); }
-@keyframes apply-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .apply-box { animation: none; } }
 
-/* Pick-one and pick-any questions, as pills. */
-.choices { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
-.choice { position: relative; cursor: pointer; }
-.choice input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.choice span { display: inline-block; font-size: 15px; padding: 8px 16px; min-height: 40px; border: 1px solid var(--fg); border-radius: 999px; line-height: 22px; }
-.choice:hover span { background: color-mix(in srgb, var(--fg) 8%, var(--bg)); }
-.choice input:checked + span { background: var(--fg); color: var(--bg); }
-.choice input:focus-visible + span { outline: 2px solid var(--fg); outline-offset: 2px; }
-.apply-box .msg:empty { display: none; }
+/* The application: full screen, one question at a time. Takes the page's colours (black on the Fund). */
+html.flow-open { overflow: hidden; }
+dialog.flow { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  background: var(--bg); color: var(--fg); display: grid; grid-template-rows: auto auto 1fr auto; }
+dialog.flow::backdrop { background: var(--bg); }
+.flow-bar { height: 3px; background: var(--line); }
+.flow-bar span { display: block; height: 100%; width: 0; background: var(--fg); transition: width .35s ease; }
+.flow-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px var(--pad); }
+.flow-title { margin: 0; color: var(--muted); font-size: 15px; }
+.flow-close { font: inherit; font-size: 15px; background: none; border: 0; color: var(--fg); cursor: pointer; padding: 8px 0; border-bottom: 1px solid currentColor; }
+.flow-close:hover { color: var(--muted); }
+.flow-stage { display: grid; align-items: center; overflow-y: auto; padding: 24px var(--pad); }
+.flow-step { width: 100%; max-width: 44rem; margin: 0 auto; animation: flow-in .35s cubic-bezier(.2, .7, .2, 1); }
+.flow-step.back { animation-name: flow-back; }
+.flow-num { margin: 0 0 10px; color: var(--muted); font-size: 15px; font-variant-numeric: tabular-nums; }
+.flow-q { margin: 0; font-size: clamp(24px, 3vw, 34px); line-height: 1.2; font-weight: 500; letter-spacing: -0.02em; max-width: none; }
+.flow-help { margin: 10px 0 0; color: var(--muted); }
+.flow-input { display: block; width: 100%; margin-top: 28px; font: inherit; font-size: clamp(20px, 2.4vw, 26px); color: var(--fg); background: transparent;
+  border: 0; border-bottom: 1px solid var(--muted); border-radius: 0; padding: 8px 0 10px; resize: none; line-height: 1.35; }
+.flow-input::placeholder { color: var(--muted); opacity: .6; }
+.flow-input:focus { outline: none; border-bottom-color: var(--fg); box-shadow: 0 1px 0 var(--fg); }
+.flow-choices { display: grid; gap: 8px; margin-top: 28px; max-width: 26rem; }
+.flow-choices:focus { outline: none; }
+.flow-choice { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; font: inherit; font-size: 17px; color: var(--fg);
+  background: transparent; border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; cursor: pointer; transition: border-color .15s, background .15s; }
+.flow-choice:hover { border-color: var(--fg); }
+.flow-choice .key { display: inline-grid; place-items: center; width: 24px; height: 24px; flex: none; font-size: 12px; border: 1px solid var(--muted); border-radius: 4px; color: var(--muted); }
+.flow-choice[aria-checked="true"], .flow-choice[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.flow-choice[aria-checked="true"] .key, .flow-choice[aria-pressed="true"] .key { border-color: var(--bg); color: var(--bg); }
+.flow-choice:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.flow-row { display: flex; align-items: center; gap: 16px; margin-top: 28px; flex-wrap: wrap; }
+.flow-ok { padding: 12px 24px; }
+.flow-hint { color: var(--muted); font-size: 13px; }
+.flow-msg { margin: 14px 0 0; min-height: 1.4em; color: var(--muted); }
+.flow-msg:not(:empty)::before { content: "! "; }
+.flow-nav { display: flex; justify-content: flex-end; gap: 2px; padding: 16px var(--pad) 24px; }
+.flow-nav button { font: inherit; width: 40px; height: 36px; background: var(--fg); color: var(--bg); border: 0; cursor: pointer; }
+.flow-nav button:first-child { border-radius: 6px 0 0 6px; }
+.flow-nav button:last-child { border-radius: 0 6px 6px 0; }
+.flow-nav button:disabled { opacity: .35; cursor: default; }
+@keyframes flow-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes flow-back { from { opacity: 0; transform: translateY(-24px); } to { opacity: 1; transform: none; } }
+@media (max-width: 600px) { .flow-hint { display: none; } .flow-stage { align-items: start; padding-top: 12vh; } }
+@media (prefers-reduced-motion: reduce) { .flow-step, .flow-step.back { animation: none; } .flow-bar span { transition: none; } }

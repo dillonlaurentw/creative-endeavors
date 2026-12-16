@@ -85,9 +85,7 @@
     var li = el("li", "other"), a = el("a"); a.href = applyUrl("program", "other");
     a.append(el("span", "big", "Something else"), el("span", "meta", "Not listed? Apply anyway"));
     li.appendChild(a); ul.appendChild(li);
-    // On the homepage and /industries/, the form opens right under the list.
-    var slot = document.createElement("div"); slot.className = "inline-apply"; ul.after(slot);
-    opener(a, slot, { kind: "program", industry: "other", hash: "other", heading: "Apply to a program", note: "Building for an industry we don\u2019t list yet? Tell us which one." });
+    opener(a, { kind: "program", industry: "other", hash: "other", title: "Program application" });
   }
 
   // Where each application lives. Every page opens its own form from these addresses.
@@ -109,11 +107,8 @@
     if (withName) { go = el("a", "go", "See " + i.name); go.href = "/industries/industry/?i=" + encodeURIComponent(i.slug); }
     else {
       go = el("a", "go", c.status === "open" ? "Apply" : "Apply early"); go.href = applyUrl("program", i.slug);
-      var slot = el("div", "inline-apply");
-      d.append(go, slot);
-      opener(go, slot, { kind: "program", industry: i.slug, hash: "apply",
-        heading: c.status === "open" ? "Apply to the " + i.name + " program" : "Apply early to the " + i.name + " program",
-        note: c.status === "open" ? "" : "The program isn’t open yet. Apply now and you’re first in line when it does." });
+      d.appendChild(go);
+      opener(go, { kind: "program", industry: i.slug, hash: "apply", title: i.name + " program" + (c.status === "open" ? "" : " \u00b7 applying early") });
       return d;
     }
     d.appendChild(go);
@@ -175,146 +170,185 @@
         q("building", "Anything else we should know?", "area", { required: true, about: true, rows: 4 })
       ]; } }
   };
-  var formCount = 0;
+  var INDUSTRY_Q = {
+    program: "Which industry are you building for?",
+    fund: "Which industry is it for?",
+    partner: "Which industry are you in?",
+    investor: "Which industry are you from?"
+  };
+  var TITLES = { program: "Program application", fund: "Fund application", partner: "Partner application", investor: "Investing in the Fund" };
 
-  // opts: kind, industry (a slug, "other", or empty to let them pick), heading, note, pickIndustry (show the picker)
-  function applyForm(opts) {
-    var spec = FORMS[opts.kind], n = ++formCount, uid = function (x) { return "ap" + n + "-" + x; };
-    var wrap = el("div", "apply-box apply-" + opts.kind);
-    if (opts.heading) wrap.appendChild(el("h3", "apply-title", opts.heading));
-    if (opts.note) wrap.appendChild(el("p", "muted apply-note", opts.note));
-    var form = el("form", "form"); form.noValidate = true;
-    function field(label, control, optional) {
-      var l = el(control.tagName === "FIELDSET" ? "div" : "label", "f"), s = el("span", "", label);
-      if (optional) { s.append(" "); s.appendChild(el("em", "", "(optional)")); }
-      l.append(s, control); return l;
-    }
-    function input(name, type, extra) {
-      var i = el(type === "area" ? "textarea" : "input"); i.id = uid(name); i.name = name;
-      if (type !== "area") i.type = type || "text";
-      for (var key in (extra || {})) if (extra[key] != null) i.setAttribute(key, extra[key]);
-      return i;
-    }
-    function choices(qq) {
-      var fs = el("fieldset", "choices"); fs.setAttribute("aria-label", qq.label);
-      qq.options.forEach(function (o) {
-        var l = el("label", "choice"), i = el("input"); i.type = qq.type === "one" ? "radio" : "checkbox"; i.name = uid(qq.key); i.value = o;
-        l.append(i, el("span", "", o)); fs.appendChild(l);
-      });
-      return fs;
-    }
+  /* The application: full screen, one question at a time, like a conversation.
+     opts: kind, industry (a slug, "other", or empty to ask), title (shown at the top). */
+  function openApply(opts) {
+    var spec = FORMS[opts.kind], fixed = opts.industry && opts.industry !== "other";
+    var A = { industry: fixed ? opts.industry : (opts.industry === "other" ? "other" : "") };
+    var industryName = fixed && industry(opts.industry) ? industry(opts.industry).name : "";
 
-    var fixed = opts.industry && opts.industry !== "other" && !opts.pickIndustry;
-    var sel = el("select"); sel.id = uid("industry"); sel.name = "industry";
-    var other = input("other", "text", { maxlength: 200, placeholder: "e.g. Publishing, sports, architecture" });
-    var otherWrap = field("Which industry?", other); otherWrap.hidden = opts.industry !== "other";
-    if (!fixed) {
-      sel.appendChild(new Option(opts.kind === "program" ? "Choose an industry" : "Any or several", ""));
-      data.forEach(function (i) { if (opts.kind !== "program" || i.program.status !== "closed") sel.appendChild(new Option(i.name, i.slug)); });
-      sel.appendChild(new Option("Something else", "other"));
-      sel.value = opts.industry || "";
-      form.appendChild(field(spec.industryLabel || "Industry", sel));
-    }
-    form.appendChild(otherWrap);
-
-    var name = input("name", "text", { autocomplete: "name", maxlength: 200 });
-    var email = input("email", "email", { autocomplete: "email", maxlength: 320 });
-    var company = input("company", "text", { autocomplete: "organization", maxlength: 200 });
-    var site = input("website", "url", { placeholder: "https://", maxlength: 500 });
-    var p1 = el("div", "pair"); p1.append(field("Your name", name), field("Email", email));
-    var p2 = el("div", "pair"); p2.append(field(spec.company, company, spec.companyOptional), field("Website", site, true));
-    form.append(p1, p2);
-
-    var qs = spec.questions(fixed ? opts.industry : sel.value), controls = {};
-    qs.forEach(function (qq) {
-      var c = qq.type === "one" || qq.type === "many" ? choices(qq)
-        : input(qq.key, qq.type, { rows: qq.type === "area" ? (qq.rows || 5) : null, maxlength: qq.type === "area" ? 5000 : 500, placeholder: qq.placeholder || null });
-      var f = field(qq.label, c, qq.optional); controls[qq.key] = { q: qq, c: c, label: f.querySelector("span") };
-      form.appendChild(f);
+    // Every question, in order. when(): only asked if it applies.
+    var steps = [];
+    if (!fixed) steps.push({ key: "industry", label: INDUSTRY_Q[opts.kind], type: "one", required: true, when: function () { return opts.industry !== "other"; },
+      options: data.filter(function (i) { return opts.kind !== "program" || i.program.status !== "closed"; }).map(function (i) { return [i.slug, i.name]; })
+        .concat(opts.kind === "fund" || opts.kind === "investor" ? [["", "More than one"]] : []).concat([["other", "Something else"]]) });
+    steps.push({ key: "other", label: "Which industry?", type: "text", required: true, placeholder: "e.g. Publishing, sports, architecture", when: function () { return A.industry === "other"; } });
+    steps.push({ key: "name", label: "First, what’s your name?", type: "text", required: true, autocomplete: "name" });
+    steps.push({ key: "email", label: "And your email?", help: "We reply here.", type: "email", required: true, autocomplete: "email" });
+    steps.push({ key: "company", label: spec.company === "Firm" ? "Which firm are you with?" : spec.company === "Firm or company" ? "Which firm or company are you with?" : "What’s the company called?", type: "text", required: !spec.companyOptional, autocomplete: "organization" });
+    steps.push({ key: "website", label: "Website?", type: "url", placeholder: "https://", required: false });
+    spec.questions(A.industry).forEach(function (qq) {
+      steps.push({ key: qq.key, label: qq.label, type: qq.type, options: qq.options && qq.options.map(function (o) { return [o, o]; }), required: !!qq.required,
+        placeholder: qq.placeholder, about: qq.about, dynamic: qq.dynamic });
     });
-    if (!fixed) sel.onchange = function () {
-      otherWrap.hidden = sel.value !== "other"; if (!otherWrap.hidden) other.focus();
-      if (controls.who_for) { controls.who_for.q.label = whoFor(sel.value); controls.who_for.label.textContent = controls.who_for.q.label; }
-    };
 
-    var hp = input("hp", "text", { tabindex: "-1", autocomplete: "off" }); var hpl = el("label", "hp"); hpl.setAttribute("aria-hidden", "true"); hpl.append("Leave this empty ", hp);
-    var msg = el("p", "msg"); msg.setAttribute("role", "status");
-    var send = el("button", "btn solid", spec.send); send.type = "submit";
-    var acts = el("div", "actions"); acts.style.marginTop = "4px"; acts.appendChild(send);
-    form.append(hpl, msg, acts);
-    var done = el("div", "apply-done"); done.hidden = true;
-    done.append(el("p", "apply-title", "Thanks. We’ve got it."), el("p", "muted", "We read every one and reply by email."));
-    wrap.append(form, done);
+    // The screen.
+    var last = document.activeElement;
+    var dlg = el("dialog", "flow"); dlg.setAttribute("aria-label", opts.title || TITLES[opts.kind]);
+    var top = el("div", "flow-top"), bar = el("div", "flow-bar"), fill = el("span");
+    bar.appendChild(fill);
+    var close = el("button", "flow-close", "Close"); close.type = "button";
+    top.append(el("p", "flow-title", opts.title || TITLES[opts.kind]), close);
+    var stage = el("div", "flow-stage");
+    var nav = el("div", "flow-nav"), up = el("button", "", "↑"), down = el("button", "", "↓");
+    up.type = down.type = "button"; up.setAttribute("aria-label", "Previous question"); down.setAttribute("aria-label", "Next question");
+    nav.append(up, down);
+    dlg.append(bar, top, stage, nav);
+    document.body.appendChild(dlg);
+    document.documentElement.classList.add("flow-open");
+    dlg.showModal();
 
-    function show(t, bad) { msg.textContent = t; msg.className = "msg" + (bad ? " bad" : ""); }
-    function value(k) {
-      var x = controls[k], c = x.c;
-      if (c.tagName === "FIELDSET") {
-        var on = [].filter.call(c.querySelectorAll("input"), function (i) { return i.checked; }).map(function (i) { return i.value; });
-        return x.q.type === "one" ? (on[0] || "") : on.join(", ");
+    var at = -1, sending = false;
+    function live() { return steps.filter(function (st) { return !st.when || st.when(); }); }
+    function ask(st) { return st.dynamic && st.key === "who_for" ? whoFor(A.industry) : st.label; }
+
+    function render(i, dir) {
+      var list = live(); at = i; var st = list[i];
+      fill.style.width = Math.round(i / list.length * 100) + "%";
+      up.disabled = i === 0;
+      var box = el("form", "flow-step" + (dir < 0 ? " back" : "")); box.noValidate = true;
+      var num = el("p", "flow-num", (i + 1) + " →");
+      var h = el("h2", "flow-q", ask(st)); h.id = "flow-q";
+      box.append(num, h);
+      if (st.help) box.appendChild(el("p", "flow-help", st.help));
+      else if (!st.required) box.appendChild(el("p", "flow-help", "Optional."));
+      var control, msg = el("p", "flow-msg"); msg.setAttribute("role", "status");
+      if (st.type === "one" || st.type === "many") {
+        control = el("div", "flow-choices"); control.setAttribute("role", st.type === "one" ? "radiogroup" : "group"); control.setAttribute("aria-labelledby", "flow-q");
+        var picked = st.type === "many" ? (A[st.key] ? A[st.key].split(", ") : []) : [A[st.key]];
+        st.options.forEach(function (o, n) {
+          var b = el("button", "flow-choice"); b.type = "button";
+          b.append(el("span", "key", String.fromCharCode(65 + n)), el("span", "", o[1]));
+          b.dataset.v = o[0];
+          var on = st.type === "one" ? A[st.key] === o[0] && (o[0] !== "" || A[st.key + "_set"]) : picked.indexOf(o[0]) >= 0;
+          b.setAttribute(st.type === "one" ? "aria-checked" : "aria-pressed", String(!!on));
+          if (st.type === "one") b.setAttribute("role", "radio");
+          b.onclick = function () {
+            if (st.type === "one") { A[st.key] = o[0]; A[st.key + "_set"] = true; [].forEach.call(control.children, function (c) { c.setAttribute("aria-checked", String(c === b)); }); setTimeout(next, 260); }
+            else { b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true")); A[st.key] = [].filter.call(control.children, function (c) { return c.getAttribute("aria-pressed") === "true"; }).map(function (c) { return c.dataset.v; }).join(", "); }
+          };
+          control.appendChild(b);
+        });
+        if (st.type === "many") box.appendChild(el("p", "flow-help", "Choose as many as you like."));
+      } else {
+        control = el(st.type === "area" ? "textarea" : "input", "flow-input");
+        if (st.type !== "area") control.type = st.type === "url" ? "url" : st.type === "email" ? "email" : "text";
+        else control.rows = 3;
+        control.value = A[st.key] || ""; control.setAttribute("aria-labelledby", "flow-q");
+        control.maxLength = st.type === "area" ? 5000 : st.key === "email" ? 320 : st.key === "website" ? 500 : 200;
+        control.placeholder = st.placeholder || (st.type === "area" ? "Type your answer here…" : "Type your answer here…");
+        if (st.autocomplete) control.autocomplete = st.autocomplete;
+        control.oninput = function () { A[st.key] = control.value; msg.textContent = ""; if (st.type === "area") grow(); };
+        function grow() { control.style.height = "auto"; control.style.height = Math.min(control.scrollHeight, window.innerHeight * 0.4) + "px"; }
+        if (st.type === "area") {
+          control.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); next(); } });
+          setTimeout(grow, 0);
+        }
       }
-      return c.value.trim();
+      box.appendChild(control);
+      var isLast = i === list.length - 1;
+      var go = el("button", "btn solid flow-ok", isLast ? "Submit" : "OK"); go.type = "submit";
+      var hint = el("span", "flow-hint", st.type === "area" ? "Enter ↵ to continue · Shift + Enter for a new line" : "press Enter ↵");
+      var row = el("div", "flow-row"); row.append(go, hint);
+      if (!(st.type === "one" && !isLast)) box.appendChild(row);
+      box.appendChild(msg);
+      box.onsubmit = function (e) { e.preventDefault(); next(); };
+      box.show = function (t) { msg.textContent = t; };
+      stage.replaceChildren(box);
+      if (control.tagName === "DIV") control.tabIndex = -1; // letters pick an answer; Tab moves through them
+      control.focus({ preventScroll: true });
     }
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      if (hp.value) return;
-      var ind = fixed ? opts.industry : sel.value;
-      if (opts.kind === "program" && !ind) return show("Choose an industry.", true);
-      var oth = ind === "other" ? other.value.trim() : "";
-      if (ind === "other" && !oth) return show("Tell us which industry.", true);
-      if (ind === "other") ind = "";
-      var v = { name: name.value.trim(), email: email.value.trim(), company: company.value.trim(), website: site.value.trim() };
-      if (!v.name) return show("Add your name.", true);
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email)) return show("Check your email address.", true);
-      if (!spec.companyOptional && !v.company) return show("Add your " + spec.company.toLowerCase() + ".", true);
-      if (v.website && !/^https?:\/\//i.test(v.website)) v.website = "https://" + v.website;
-      var answers = {}, about = "";
-      for (var i = 0; i < qs.length; i++) {
-        var qq = controls[qs[i].key].q, val = value(qq.key);
-        if (qq.required && !val) return show(qq.type === "one" || qq.type === "many" ? "Answer “" + qq.label + "”" : "Fill in “" + qq.label.replace(/\?.*$/, "?") + "”", true);
-        if (qq.about) about = val; else if (val) answers[qq.label] = val;
-      }
-      send.disabled = true; show("Sending…");
+
+    function check(st) {
+      var v = (A[st.key] || "").trim();
+      if (st.type === "one" && st.required && !A[st.key + "_set"] && !v) return "Choose one to continue.";
+      if (st.type === "many" && st.required && !v) return "Choose at least one.";
+      if (st.required && st.type !== "one" && st.type !== "many" && !v) return "Please fill this in.";
+      if (st.key === "email" && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) return "That email doesn’t look right.";
+      if (st.key === "website" && v && !/^https?:\/\//i.test(v)) A.website = "https://" + v;
+      return "";
+    }
+
+    function next() {
+      if (sending) return;
+      var list = live(), st = list[at], problem = check(st);
+      if (problem) return stage.firstChild.show(problem);
+      if (at < live().length - 1) return render(at + 1, 1);
+      submit();
+    }
+    function prev() { if (at > 0) render(at - 1, -1); }
+
+    function submit() {
+      sending = true; stage.firstChild.show("Sending…");
+      var answers = {}, about = "", ind = A.industry === "other" ? "" : A.industry;
+      spec.questions(A.industry).forEach(function (qq) {
+        var v = (A[qq.key] || "").trim(); if (!v) return;
+        if (qq.about) about = v; else answers[qq.label] = v;
+      });
       fetch(CE.url + "/rest/v1/rpc/ce_apply", {
         method: "POST", headers: { apikey: CE.key, "Content-Type": "application/json" },
-        body: JSON.stringify({ p_kind: opts.kind, p_industry: ind || null, p_name: v.name, p_email: v.email, p_company: v.company || null,
-          p_website: v.website || null, p_about: about, p_industry_other: oth || null, p_answers: answers })
+        body: JSON.stringify({ p_kind: opts.kind, p_industry: ind || null, p_name: A.name.trim(), p_email: A.email.trim(),
+          p_company: (A.company || "").trim() || null, p_website: (A.website || "").trim() || null, p_about: about,
+          p_industry_other: A.industry === "other" ? (A.other || "").trim() : null, p_answers: answers })
       }).then(function (r) {
-        if (r.ok) { form.hidden = true; done.hidden = false; return; }
+        if (r.ok) return thanks();
         return r.json().catch(function () { return {}; }).then(function (b) {
-          send.disabled = false;
-          if (r.status === 404) return show("Applications aren’t open online yet. Email " + EMAIL + " instead.", true);
-          show((b && b.message && /Too many/.test(b.message)) ? b.message : "That didn’t send. Check the fields and try again, or email " + EMAIL + ".", true);
+          sending = false;
+          if (r.status === 404) return stage.firstChild.show("Applications aren’t open online yet. Email " + EMAIL + " instead.");
+          stage.firstChild.show((b && b.message && /Too many/.test(b.message)) ? b.message : "That didn’t send. Try again, or email " + EMAIL + ".");
         });
-      }).catch(function () { send.disabled = false; show("That didn’t send. Check your connection and try again.", true); });
+      }).catch(function () { sending = false; stage.firstChild.show("That didn’t send. Check your connection and try again."); });
+    }
+
+    function thanks() {
+      fill.style.width = "100%"; nav.hidden = true;
+      var box = el("div", "flow-step flow-done");
+      box.append(el("h2", "flow-q", "Thanks" + (A.name ? ", " + A.name.trim().split(/\s+/)[0] : "") + ". We’ve got it."),
+        el("p", "flow-help", "We read every one and reply by email."));
+      var b = el("button", "btn solid flow-ok", "Done"); b.type = "button"; b.onclick = shut;
+      var row = el("div", "flow-row"); row.appendChild(b); box.appendChild(row);
+      stage.replaceChildren(box); b.focus();
+    }
+
+    function shut() {
+      dlg.close(); dlg.remove(); document.documentElement.classList.remove("flow-open");
+      if (last && last.focus) last.focus({ preventScroll: true });
+    }
+    close.onclick = shut; up.onclick = prev; down.onclick = next;
+    dlg.addEventListener("cancel", function (e) { e.preventDefault(); shut(); });
+    dlg.addEventListener("keydown", function (e) {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+      var st = live()[at]; if (!st || !(st.type === "one" || st.type === "many")) return;
+      var n = e.key.length === 1 ? e.key.toUpperCase().charCodeAt(0) - 65 : -1;
+      var btn = stage.querySelectorAll(".flow-choice")[n];
+      if (btn) { e.preventDefault(); btn.click(); }
+      else if (e.key === "Enter" && e.target.classList.contains("flow-choice") === false) { e.preventDefault(); next(); }
     });
-    wrap.focusFirst = function () { (fixed ? name : sel).focus({ preventScroll: true }); };
-    return wrap;
+    render(0, 1);
   }
 
-  // Makes a button or link open a form in place, in slot, instead of going to another page.
-  // Only one form is open at a time across the page; clicking again closes it.
-  var openNow = null;
-  function opener(trigger, slot, opts) {
-    var box = null;
-    trigger.setAttribute("aria-expanded", "false");
-    trigger.addEventListener("click", function (e) {
-      e.preventDefault();
-      if (openNow && openNow.trigger === trigger) return close();
-      if (openNow) openNow.close();
-      if (!box) box = applyForm(opts);
-      slot.replaceChildren(box); slot.hidden = false;
-      trigger.setAttribute("aria-expanded", "true"); trigger.classList.add("is-open");
-      openNow = { trigger: trigger, close: close };
-      slot.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
-      box.focusFirst();
-    });
-    if (opts.hash && location.hash === "#" + opts.hash) setTimeout(function () { trigger.click(); }, 0);
-    function close() {
-      slot.replaceChildren(); slot.hidden = true;
-      trigger.setAttribute("aria-expanded", "false"); trigger.classList.remove("is-open");
-      if (openNow && openNow.trigger === trigger) openNow = null;
-    }
+  // A button or link that opens an application. opts.hash: also opens when the address ends in #hash.
+  function opener(trigger, opts) {
+    trigger.addEventListener("click", function (e) { e.preventDefault(); openApply(opts); });
+    if (opts.hash && location.hash === "#" + opts.hash) setTimeout(function () { openApply(opts); }, 0);
   }
 
   header(); footer();
@@ -324,5 +358,5 @@
   });
 
   window.CEP = { ready: ready, email: EMAIL, industry: industry, renderIndex: renderIndex, programCard: programCard,
-    partnerCard: partnerCard, applyUrl: applyUrl, applyForm: applyForm, opener: opener, el: el, all: function () { return data; } };
+    partnerCard: partnerCard, applyUrl: applyUrl, openApply: openApply, opener: opener, el: el, all: function () { return data; } };
 })();

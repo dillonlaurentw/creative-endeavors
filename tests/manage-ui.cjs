@@ -291,58 +291,61 @@ async function handle(route) {
 
   // Someone applies on the website.
   const ap = await ctx.newPage(); ap.on('pageerror', e => errors.push('apply: ' + e.message));
-  async function fillApp(page, root, v) {
-    const q = (n) => page.locator(root + ' [name=' + n + ']').first();
-    if (v.industry) await page.locator(root + ' select').first().selectOption(v.industry);
-    if (v.other) await q('other').fill(v.other);
-    await q('name').fill(v.name); await q('email').fill(v.email);
-    if (v.company) await q('company').fill(v.company);
-    for (const [k, val] of Object.entries(v.text || {})) await q(k).fill(val);
-    for (const c of v.pick || []) await page.locator(root + ' .choice', { hasText: c }).first().click();
-    await page.locator(root + ' button[type=submit]').first().click();
-    await page.waitForSelector(root + ' .apply-done:not([hidden])');
+  // Steps through an application, one question at a time. Each item answers one question:
+  // a string is typed ('' skips an optional one), {choose: 'Music'} picks one, {choose: ['A', 'B']} picks several.
+  async function flow(page, items) {
+    await page.waitForSelector('dialog.flow .flow-step');
+    for (const it of items) {
+      const before = await page.textContent('.flow-num');
+      if (typeof it === 'string') { await page.fill('.flow-input', it); await page.press('.flow-input', 'Enter'); }
+      else if (Array.isArray(it.choose)) { for (const c of it.choose) await page.locator('.flow-choice', { hasText: c }).first().click(); await page.click('.flow-ok'); }
+      else { await page.locator('.flow-choice', { hasText: it.choose }).first().click(); }
+      await page.waitForFunction(b => { const n = document.querySelector('.flow-num'); return !n || n.textContent !== b || document.querySelector('.flow-done'); }, before);
+    }
+    await page.waitForSelector('.flow-done');
+    await page.click('.flow-done .flow-ok'); await page.waitForSelector('dialog.flow', { state: 'detached' });
   }
   const last = () => db.ce_applications[db.ce_applications.length - 1];
-  // Old /apply/ links forward to where each application lives.
+  // Old /apply/ links forward to where each application lives, and open it.
   await ap.goto('http://localhost:8766/apply/?for=program&i=music'); await ap.waitForURL(/industries\/industry\/\?i=music#apply/);
-  await ap.waitForSelector('.cohort form');
-  ok(await ap.locator('.cohort .f span', { hasText: 'Who in music is it for' }).count() === 1, 'music program asks its own question');
-  await ap.screenshot({ path: S + '/pub-apply.png', fullPage: true });
-  await fillApp(ap, '.cohort', { name: 'Ava Brooks', email: 'ava@example.com', company: 'Loopline',
-    text: { building: 'A tool that lets labels test unreleased songs with real listeners before launch.', who_for: 'Labels and artists' }, pick: ['Building it'] });
-  ok(db.ce_applications.length === 1 && last().industry_id === music.id && last().answers['Where is it now?'] === 'Building it', 'program application arrives with its industry and answers');
+  await ap.waitForSelector('dialog.flow');
+  ok(await ap.locator('.cohort form, .inline-apply form').count() === 0, 'nothing on the page until clicked');
+  await ap.screenshot({ path: S + '/pub-apply.png' });
+  await flow(ap, ['Ava Brooks', 'ava@example.com', 'Loopline', '', 'A tool that lets labels test unreleased songs with real listeners before launch.', 'Labels and artists', { choose: 'Building it' }, '']);
+  ok(db.ce_applications.length === 1 && last().industry_id === music.id && last().answers['Where is it now?'] === 'Building it'
+    && last().answers['Who in music is it for? Artists, labels, publishers, venues, fans?'] === 'Labels and artists', 'music program asks its own question; answers arrive');
   db.ce_applications.push({ id: uid(), kind: 'fund', industry_id: db.ce_industries[1].id, name: 'Jordan Ellis', email: 'jordan@example.com', company: 'Framewise', website: null, about: 'Pre-visualization for indie film crews.', status: 'new', notes: null, created_at: new Date().toISOString() });
-  await ap.goto('http://localhost:8766/industries/#other'); await ap.waitForSelector('.inline-apply [name=other]:visible');
-  await fillApp(ap, '.index + .inline-apply', { other: 'Sports media', name: 'Lee Park', email: 'lee@example.com', text: { building: 'Highlights tooling for leagues.', who_for: 'Leagues' }, pick: ['An idea'] });
+  await ap.goto('http://localhost:8766/industries/#other');
+  await flow(ap, ['Sports media', 'Lee Park', 'lee@example.com', '', '', 'Highlights tooling for leagues.', 'Leagues', { choose: 'An idea' }, '']);
   ok(db.ce_applications.some(x => x.name === 'Lee Park' && x.industry_other === 'Sports media' && !x.industry_id), 'unlisted industry application');
 
-  // Partners apply from an industry page, without leaving it.
+  // Partners apply from an industry page.
   await ap.goto('http://localhost:8766/industries/industry/?i=gaming'); await ap.waitForSelector('#partner-cta');
-  await ap.click('#partner-cta'); await ap.waitForSelector('#partner-slot form');
-  ok(await ap.locator('#partner-slot select').count() === 0, 'industry partner form has its industry set');
-  await fillApp(ap, '#partner-slot', { name: 'Priya Shah', email: 'priya@example.com', company: 'Arcfield Games',
-    text: { role: 'Head of partnerships', building: 'We’d like to give founders early access to our engine team.' }, pick: ['Mentorship', 'Pilots and projects'] });
+  await ap.click('#partner-cta');
+  await flow(ap, ['Priya Shah', 'priya@example.com', 'Arcfield Games', '', 'Head of partnerships', { choose: ['Mentorship', 'Pilots and projects'] }, 'We’d like to give founders early access to our engine team.']);
   ok(last().kind === 'partner' && last().industry_id === db.ce_industries.find(i => i.slug === 'gaming').id && last().answers['What could you offer founders?'] === 'Mentorship, Pilots and projects', 'partner applies from the industry page with what they offer');
   ok(ap.url().includes('/industries/industry/'), 'stays on the industry page');
 
-  // The Fund page has the Fund application, and a separate one for investors.
-  await ap.goto('http://localhost:8766/fund/'); await ap.waitForSelector('#fund-form form');
-  await fillApp(ap, '#fund-form', { name: 'Noa Kim', email: 'noa@example.com', company: 'Royalty Desk',
-    text: { building: 'Rights management for indie musicians.', team: 'Noa (ex-label ops) and Eli (engineer).' }, pick: ['Product, early users'] });
-  ok(last().kind === 'fund' && last().answers['Who’s building it?'], 'fund application on the Fund page');
-  await ap.click('.hero a[href="#invest"]'); await ap.waitForSelector('#invest-slot form');
-  await fillApp(ap, '#invest-slot', { industry: 'music', name: 'Rae Collins', email: 'rae@example.com', company: 'Collins Management',
-    text: { role: 'Artist manager', building: 'Fifteen years managing touring artists.' }, pick: ['Investing', 'Introductions'] });
+  // The Fund page: the Fund application, and a separate one for investors.
+  await ap.goto('http://localhost:8766/fund/'); await ap.waitForSelector('.open-fund');
+  ok(await ap.locator('dialog.flow').count() === 0, 'Fund page shows buttons, not forms');
+  await ap.locator('.open-fund').first().click();
+  await flow(ap, [{ choose: 'More than one' }, 'Noa Kim', 'noa@example.com', 'Royalty Desk', '', 'Rights management for indie musicians.', 'Noa (ex-label ops) and Eli (engineer).', { choose: 'Product, early users' }, '']);
+  ok(last().kind === 'fund' && last().answers['Who’s building it?'] && !last().industry_id, 'fund application on the Fund page');
+  await ap.locator('.hero .open-invest').click();
+  await flow(ap, [{ choose: 'Music' }, 'Rae Collins', 'rae@example.com', 'Collins Management', '', 'Artist manager', { choose: ['Investing', 'Introductions'] }, 'Fifteen years managing touring artists.']);
   ok(last().kind === 'investor' && last().industry_id === music.id, 'investor applies from the Fund page');
 
-  // The homepage opens each one in place, one at a time.
+  // The homepage: each button opens its own application; the program one follows the industry picked.
   await ap.goto('http://localhost:8766/'); await ap.waitForSelector('.index .other');
-  await ap.click('#open-fund'); await ap.waitForSelector('#offer-slot .apply-fund');
-  await ap.click('#open-partner'); await ap.waitForSelector('#offer-slot .apply-partner');
-  ok(await ap.locator('#offer-slot form').count() === 1, 'homepage opens one form at a time');
-  await ap.click('#open-program'); await ap.waitForSelector('#offer-slot .apply-program');
-  await ap.locator('#offer-slot select').selectOption('gaming');
-  ok(await ap.locator('#offer-slot .f span', { hasText: 'Who in gaming is it for' }).count() === 1, 'program question follows the industry picked');
+  await ap.click('#open-partner'); await ap.waitForSelector('dialog.flow');
+  ok((await ap.textContent('.flow-title')) === 'Partner application', 'homepage opens the partner application');
+  await ap.click('.flow-close'); await ap.waitForSelector('dialog.flow', { state: 'detached' });
+  await ap.click('#open-program'); await ap.waitForSelector('dialog.flow .flow-choice');
+  await ap.locator('.flow-choice', { hasText: 'Gaming' }).click();
+  for (const t of ['Kai', 'kai@example.com', '', '', 'Level design tools.']) { const b = await ap.textContent('.flow-num'); await ap.fill('.flow-input', t); await ap.press('.flow-input', 'Enter'); await ap.waitForFunction(x => document.querySelector('.flow-num').textContent !== x, b); }
+  ok((await ap.textContent('.flow-q')).startsWith('Who in gaming is it for'), 'program question follows the industry picked');
+  await ap.keyboard.press('Escape'); await ap.waitForSelector('dialog.flow', { state: 'detached' });
   await ap.close();
   await go('#applications', 'text=Ava Brooks');
   await p.click('text=Ava Brooks'); await p.waitForSelector('#ap-status');

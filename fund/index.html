@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=13">
+<link rel="stylesheet" href="/assets/site.css?v=15">
 </head>
 <body class="dark">
 <main>
@@ -25,7 +25,7 @@
     <p class="kicker">Fund</p>
     <h1>The Creative Endeavors Fund.</h1>
     <p class="sub">Investing in founders building for film and TV, music, fashion, gaming, advertising, branding and design. Backed entirely by people from those industries.</p>
-    <div class="actions"><a class="btn solid" href="#apply">Apply to the Fund</a><a class="btn" href="#invest">Invest with us</a></div>
+    <div class="actions"><a class="btn solid open-fund" href="/fund/#apply">Apply to the Fund</a><a class="btn open-invest" href="/fund/#invest">Invest with us</a></div>
   </section>
 
   <section class="wrap rule">
@@ -64,8 +64,7 @@
       <div>
         <p class="sub" style="margin-top:0">Every investor in the Fund comes from film and TV, music, fashion, gaming, advertising, branding or design. People who care about these spaces, backing the people building what’s next in them.</p>
         <p class="muted">Work in one of these industries and want to invest alongside us?</p>
-        <div class="actions" style="margin-top:20px"><a class="btn" id="open-invest" href="mailto:hello@creativeendeavors.xyz?subject=Investing%20in%20the%20Fund">Talk to us about investing</a></div>
-        <div class="inline-apply" id="invest-slot"></div>
+        <div class="actions" style="margin-top:20px"><a class="btn open-invest" href="/fund/#invest">Invest with us</a></div>
       </div>
     </div>
   </section>
@@ -80,29 +79,18 @@
     </div>
   </section>
 
-  <section class="wrap rule" id="apply">
-    <div class="two">
-      <div>
-        <p class="kicker">Apply</p>
-        <h2>Building something?</h2>
-        <p class="muted" style="margin:0;max-width:24rem">Tell us what it is. No program, deck or round required.</p>
-      </div>
-      <div id="fund-form"></div>
-    </div>
+  <section class="wrap rule">
+    <h2>Building something?</h2>
+    <p class="muted" style="margin:0;max-width:30rem">Tell us what it is. No program, deck or round required. It takes about three minutes.</p>
+    <div class="actions"><a class="btn solid open-fund" href="/fund/#apply">Apply to the Fund</a></div>
   </section>
 </main>
 <script src="/assets/ce.js?v=2"></script>
-<script src="/assets/platform.js?v=10"></script>
+<script src="/assets/platform.js?v=12"></script>
 <script>
 CEP.ready.then(function () {
-  document.getElementById("fund-form").appendChild(CEP.applyForm({ kind: "fund" }));
-  var invest = document.getElementById("open-invest");
-  CEP.opener(invest, document.getElementById("invest-slot"),
-    { kind: "investor", hash: "invest", heading: "Invest with us" });
-  // The button at the top opens the same form, where it sits.
-  document.querySelector('.hero a[href="#invest"]').addEventListener("click", function (e) {
-    e.preventDefault(); if (invest.getAttribute("aria-expanded") !== "true") invest.click(); else document.getElementById("invest").scrollIntoView({ behavior: "smooth" });
-  });
+  document.querySelectorAll(".open-fund").forEach(function (b, n) { CEP.opener(b, { kind: "fund", hash: n ? null : "apply" }); });
+  document.querySelectorAll(".open-invest").forEach(function (b, n) { CEP.opener(b, { kind: "investor", hash: n ? null : "invest" }); });
 });
 </script>
 

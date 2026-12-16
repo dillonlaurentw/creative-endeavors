@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=13">
+<link rel="stylesheet" href="/assets/site.css?v=15">
 </head>
 <body>
 <main>
@@ -32,32 +32,30 @@
       <div class="offer">
         <h2>Programs</h2>
         <p>Founders work directly with the leading firms and professionals in their industry.</p>
-        <div class="actions"><a class="btn" id="open-program" href="/apply/?for=program">Apply to a program</a></div>
+        <div class="actions"><a class="btn" id="open-program" href="/#program">Apply to a program</a></div>
       </div>
       <div class="offer">
         <h2>Fund</h2>
         <p>Investing in founders building for these industries, backed by people from them.</p>
-        <div class="actions"><a class="btn" id="open-fund" href="/apply/?for=fund">Apply to the Fund</a><a class="text-link" href="/fund/">About the Fund</a></div>
+        <div class="actions"><a class="btn" id="open-fund" href="/#fund">Apply to the Fund</a><a class="text-link" href="/fund/">About the Fund</a></div>
       </div>
       <div class="offer">
         <h2>Partners</h2>
         <p>For firms and industry professionals who want to work with the founders building for their industry.</p>
-        <div class="actions"><a class="btn" id="open-partner" href="/apply/?for=partner">Become a partner</a></div>
+        <div class="actions"><a class="btn" id="open-partner" href="/#partner">Become a partner</a></div>
       </div>
     </div>
-    <div class="inline-apply" id="offer-slot"></div>
     <p class="either">Programs and the Fund are separate. Do one, do both.</p>
   </section>
 </main>
 <script src="/assets/ce.js?v=2"></script>
-<script src="/assets/platform.js?v=10"></script>
+<script src="/assets/platform.js?v=12"></script>
 <script>CE.applyContent && CE.applyContent();
 CEP.ready.then(function () {
   CEP.renderIndex(document.getElementById("index"));
-  var slot = document.getElementById("offer-slot");
-  CEP.opener(document.getElementById("open-program"), slot, { kind: "program", hash: "program", heading: "Apply to a program", note: "Pick your industry. Each program is run with the firms and professionals in it." });
-  CEP.opener(document.getElementById("open-fund"), slot, { kind: "fund", hash: "fund", heading: "Apply to the Fund", note: "You don\u2019t need to be in a program to apply." });
-  CEP.opener(document.getElementById("open-partner"), slot, { kind: "partner", hash: "partner", heading: "Become a partner", note: "For firms and industry professionals. Pick the industry you\u2019re in." });
+  CEP.opener(document.getElementById("open-program"), { kind: "program", hash: "program" });
+  CEP.opener(document.getElementById("open-fund"), { kind: "fund", hash: "fund" });
+  CEP.opener(document.getElementById("open-partner"), { kind: "partner", hash: "partner" });
 });</script>
 </body>
 </html>
