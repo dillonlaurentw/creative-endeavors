@@ -99,14 +99,6 @@ section { padding-block: clamp(56px, 9vw, 120px); }
 .btn.solid { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 .btn.solid:hover { background: transparent; color: var(--fg); }
 
-/* The ticker: what people build, scrolling by. Still for anyone who turns motion off. */
-.ticker { overflow: hidden; border-block: 1px solid var(--fg); padding-block: 14px; white-space: nowrap; font-size: clamp(18px, 2vw, 24px); }
-.ticker div { display: inline-block; animation: tick 40s linear infinite; }
-.ticker span { margin-right: 28px; }
-.ticker span::after { content: "\2726"; margin-left: 28px; }
-@keyframes tick { to { transform: translateX(-50%); } }
-@media (prefers-reduced-motion: reduce) { .ticker div { animation: none; } }
-
 /* Two separate offers side by side: Programs and Fund. */
 .offers { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
 .offer { border-radius: 28px; padding: clamp(28px, 4vw, 48px); display: flex; flex-direction: column; min-height: 360px; }
