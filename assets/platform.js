@@ -10,7 +10,7 @@
 
   function ex(slug, name, line, status, field, partners) {
     return { slug: slug, name: name, line: line,
-      program: { status: status, about: "Work directly with leading firms and professionals in " + field + ". Tailored to your company." },
+      program: { status: status, about: "Work directly with leading firms and professionals in " + field + "." },
       partners: partners.map(function (p) { return { name: null, kind: p[0], offers: p[1] }; }) };
   }
   var EXAMPLES = [
