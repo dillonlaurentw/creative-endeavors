@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
-<meta name="description" content="Programs, brand partners and a fund for creative founders, organized by industry: film and television, music, gaming, UI/UX, fashion and immersive.">
+<meta name="description" content="Programs, partners and funding for people building the future of creative: apps, tools, platforms and games for film and TV, music, gaming, design, fashion and XR.">
 <meta property="og:title" content="Industry · Creative Endeavors">
-<meta property="og:description" content="Programs, brand partners and a fund for creative founders, organized by industry: film and television, music, gaming, UI/UX, fashion and immersive.">
+<meta property="og:description" content="Programs, partners and funding for people building the future of creative: apps, tools, platforms and games for film and TV, music, gaming, design, fashion and XR.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Creative Endeavors">
 <meta property="og:url" content="https://creativeendeavors.xyz/industries/industry/">
@@ -21,24 +21,26 @@
 </head>
 <body>
 <main>
-  <section class="hero wrap">
-    <p class="kicker"><a href="/industries/">Industries</a></p>
-    <h1 id="name">Industry</h1>
-    <p class="sub" id="line"></p>
+  <section class="band hue" id="top">
+    <div class="wrap hero">
+      <p class="kicker"><a href="/industries/">Industries</a></p>
+      <h1 id="name">Industry</h1>
+      <p class="sub" id="line"></p>
+    </div>
   </section>
-  <section class="wrap rule" style="padding-top:48px">
+  <section class="wrap">
     <h2>Program</h2>
     <div class="grid" id="program"></div>
   </section>
-  <section class="wrap rule" style="padding-top:48px">
-    <h2>Brand partners</h2>
+  <section class="wrap" style="padding-top:0">
+    <h2>Partners</h2>
     <div class="grid" id="partners"></div>
-    <div class="actions"><a class="btn" id="partner-cta" href="mailto:hello@creativeendeavors.xyz">Get in touch</a></div>
+    <div class="actions"><a class="btn" id="partner-cta" href="mailto:hello@creativeendeavors.xyz">Partner with us</a></div>
   </section>
-  <section class="band">
+  <section class="band fund">
     <div class="wrap two">
-      <h2>Building something here? The Fund can back it.</h2>
-      <div><p class="sub" style="margin-top:0">Anyone can apply. People in our programs get a first look.</p>
+      <h2>Need money to build it? Apply to the Fund.</h2>
+      <div><p class="sub" style="margin-top:0">It’s separate from programs. Apply to one, the other, or both.</p>
       <div class="actions"><a class="btn" href="/fund/">About the Fund</a></div></div>
     </div>
   </section>
@@ -51,6 +53,7 @@
   document.title = i.name + " \u00b7 Creative Endeavors";
   document.getElementById("name").textContent = i.name;
   document.getElementById("line").textContent = i.line;
+  var top = document.getElementById("top"); top.style.setProperty("--c", i.color); top.style.setProperty("--on", i.on);
   document.getElementById("program").appendChild(CEP.programCard(i));
   var p = document.getElementById("partners"); i.partners.forEach(function (x) { p.appendChild(CEP.partnerCard(x)); });
   document.getElementById("partner-cta").href = "mailto:" + CEP.email + "?subject=" + encodeURIComponent("Partner: " + i.name);

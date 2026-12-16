@@ -5,32 +5,34 @@
 (function () {
   var SAMPLE = true;
 
-  // Each program is one-to-one: built around one founder or company at a time.
+  // Programs are one-on-one, for someone building a product: an app, a tool, a platform, a game, hardware.
+  // Programs and the Fund are separate: nobody needs one to apply for the other.
+  // color is the industry's own color (hover on the big list, its page's top band); on is the text color on it.
   var PLATFORM = [
-    { slug: "film-television", name: "Film & Television",
-      line: "Filmmakers, studios and the people changing how stories get made and seen.",
-      program: { status: "open", about: "For a filmmaker or studio with a project in motion. We shape the plan around you and bring in the people in film and TV who can move it." },
-      partners: [ { kind: "Post-production house", gives: "Edit suites and color" }, { kind: "Independent studio", gives: "Development and pitching" }, { kind: "Streaming platform", gives: "Distribution and a showcase" } ] },
-    { slug: "music", name: "Music",
-      line: "Artists, producers and the people shaping what music sounds like next.",
-      program: { status: "open", about: "For an artist, producer or music company ready for their next step. Built around what you're making, with the right label, studio and tool partners behind it." },
-      partners: [ { kind: "Record label", gives: "A&R and release support" }, { kind: "Recording studio", gives: "Studio time" }, { kind: "Audio software company", gives: "Tools and engineers" } ] },
-    { slug: "gaming", name: "Gaming",
-      line: "Game makers, from first prototype to first players.",
-      program: { status: "soon", about: "For a game studio or solo developer taking a game further. A plan built around your game, with studios and tool makers in your corner." },
-      partners: [ { kind: "Game studio", gives: "Playtesting and design support" }, { kind: "Engine and tools company", gives: "Licenses and technical support" } ] },
-    { slug: "ui-ux", name: "UI/UX & Product",
-      line: "Designers and product builders shaping what people use every day.",
-      program: { status: "open", about: "For a designer or product company growing what they've built. Shaped around your work, with product and design leaders alongside you." },
-      partners: [ { kind: "Product company", gives: "Design leadership and real projects" }, { kind: "Design agency", gives: "Portfolio reviews and paid work" } ] },
-    { slug: "fashion", name: "Fashion",
-      line: "Designers and brands at the meeting point of culture and commerce.",
-      program: { status: "soon", about: "For a designer or fashion brand building what's next. A plan around your label, with houses and retailers who can open doors." },
-      partners: [ { kind: "Fashion house", gives: "Studio access and mentorship" }, { kind: "Retail brand", gives: "Space to show and sell" } ] },
-    { slug: "immersive", name: "Immersive & XR",
-      line: "Installations, XR and experiences you walk into.",
-      program: { status: "soon", about: "For an artist or studio making spatial and live work. Built around your piece, with production and hardware partners to make it real." },
-      partners: [ { kind: "Experiential agency", gives: "Production support" }, { kind: "Hardware company", gives: "Headsets, sensors and engineers" } ] }
+    { slug: "film-television", name: "Film & Television", color: "#ff5a36", on: "#111111",
+      line: "The tech behind how film and TV get made and watched.",
+      program: { status: "open", about: "Building a production tool, a VFX pipeline, a new way to watch? We’ll help you build it, one-on-one, with tech companies from film and TV in your corner." },
+      partners: [ { kind: "Streaming platform", gives: "Product mentors" }, { kind: "VFX software company", gives: "Software and engineers" }, { kind: "Camera and hardware company", gives: "Gear and technical help" } ] },
+    { slug: "music", name: "Music", color: "#7b5cff", on: "#ffffff",
+      line: "Apps, plugins and platforms for how music gets made and heard.",
+      program: { status: "open", about: "Building a plugin, an app, a platform for artists or fans? We’ll help you build it, one-on-one, with music tech companies in your corner." },
+      partners: [ { kind: "Streaming service", gives: "Product mentors" }, { kind: "Audio software company", gives: "Tools and engineers" }, { kind: "Music tech startup", gives: "Founder mentorship" } ] },
+    { slug: "gaming", name: "Gaming", color: "#2fd06b", on: "#111111",
+      line: "Games, and the engines and tools behind them.",
+      program: { status: "soon", about: "Building a game, or the tech games are built with? We’ll help you build it, one-on-one, with game companies in your corner." },
+      partners: [ { kind: "Game engine company", gives: "Licenses and technical help" }, { kind: "Game studio", gives: "Playtesting and feedback" } ] },
+    { slug: "ui-ux", name: "UI/UX & Product", color: "#2f6bff", on: "#ffffff",
+      line: "Apps and interfaces people actually want to use.",
+      program: { status: "open", about: "Building an app or a product people use every day? We’ll help you build it, one-on-one, with product and design teams in your corner." },
+      partners: [ { kind: "Design software company", gives: "Tools and design mentors" }, { kind: "Product company", gives: "Product mentorship" } ] },
+    { slug: "fashion", name: "Fashion", color: "#ff5fa8", on: "#111111",
+      line: "Fashion tech: digital fashion, wearables and new ways to shop.",
+      program: { status: "soon", about: "Building wearables, digital fashion or a new way to shop? We’ll help you build it, one-on-one, with fashion tech companies in your corner." },
+      partners: [ { kind: "Fashion tech company", gives: "Mentors and pilots" }, { kind: "E-commerce platform", gives: "Tools and launch help" } ] },
+    { slug: "immersive", name: "Immersive & XR", color: "#18c7c7", on: "#111111",
+      line: "XR, spatial and interactive tech.",
+      program: { status: "soon", about: "Building for XR, spatial or interactive? We’ll help you build it, one-on-one, with hardware and software companies in your corner." },
+      partners: [ { kind: "XR hardware company", gives: "Headsets, dev kits and engineers" }, { kind: "Creative software company", gives: "Tools and technical help" } ] }
   ];
 
   var EMAIL = "hello@creativeendeavors.xyz";
@@ -71,6 +73,7 @@
   function renderIndex(ul) {
     PLATFORM.forEach(function (i) {
       var li = el("li"), a = el("a"); a.href = "/industries/industry/?i=" + i.slug;
+      a.style.setProperty("--c", i.color); a.style.setProperty("--on", i.on);
       a.append(el("span", "big", i.name),
         el("span", "meta", i.partners.length + " partners · " + (i.program.status === "open" ? "program open" : "program opening soon")));
       li.appendChild(a); ul.appendChild(li);
@@ -79,10 +82,11 @@
 
   function programCard(i, withName) {
     var c = i.program, d = el("article", "cohort");
+    d.style.setProperty("--c", i.color);
     d.appendChild(el("span", "status" + (c.status === "open" ? " open" : ""), c.status === "open" ? "Applications open" : "Opening soon"));
     d.appendChild(el("h3", "", i.name + (withName ? "" : " program")));
     d.appendChild(el("p", "", c.about));
-    d.appendChild(el("p", "facts", "One-to-one \u00B7 Rolling applications"));
+    d.appendChild(el("p", "facts", "One-on-one \u00B7 Apply anytime"));
     var go = el("a", "go", c.status === "open" ? "Apply" : "Get notified");
     go.href = withName ? "/industries/industry/?i=" + i.slug : "mailto:" + EMAIL + "?subject=" + encodeURIComponent((c.status === "open" ? "Apply: " : "Notify me: ") + i.name + " program");
     if (withName) go.textContent = "See " + i.name;
