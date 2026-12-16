@@ -17,7 +17,8 @@ body {
 }
 a { color: inherit; text-decoration: none; transition: color .15s ease, background .15s ease; }
 a:focus-visible, button:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
-.wrap { width: 100%; max-width: 1240px; margin: 0 auto; padding-inline: var(--pad); }
+/* Content lines up with the name and email in the header. */
+.wrap { width: 100%; padding-inline: var(--pad); }
 @media (min-width: 768px) { :root { --pad: max(32px, env(safe-area-inset-left, 0px)); } }
 @media (min-width: 1024px) { :root { --pad: max(48px, env(safe-area-inset-left, 0px)); } }
 
@@ -52,24 +53,24 @@ a:focus-visible, button:focus-visible { outline: 1px solid currentColor; outline
 
 /* Type */
 .kicker { margin: 0 0 16px; color: var(--muted); }
-h1, .h1 { margin: 0; font-weight: 500; font-size: clamp(40px, 7vw, 88px); line-height: 1.02; letter-spacing: -0.03em; text-wrap: balance; }
-h2 { margin: 0 0 24px; font-weight: 500; font-size: clamp(28px, 3.6vw, 44px); line-height: 1.08; letter-spacing: -0.02em; text-wrap: balance; }
+h1, .h1 { margin: 0; max-width: 18ch; font-weight: 500; font-size: clamp(34px, 4.6vw, 64px); line-height: 1.04; letter-spacing: -0.03em; text-wrap: balance; }
+h2 { margin: 0 0 20px; font-weight: 500; font-size: clamp(24px, 2.6vw, 34px); line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; }
 h3 { margin: 0; font-weight: 500; font-size: 20px; line-height: 1.25; }
-.sub { margin: 24px 0 0; max-width: 36rem; font-size: clamp(17px, 1.6vw, 20px); line-height: 1.45; text-wrap: pretty; }
+.sub { margin: 20px 0 0; max-width: 34rem; font-size: clamp(16px, 1.3vw, 18px); line-height: 1.45; text-wrap: pretty; }
 .muted { color: var(--muted); }
 p { text-wrap: pretty; }
 
-section { padding-block: clamp(56px, 9vw, 120px); }
-.hero { padding-top: clamp(48px, 10vw, 140px); padding-bottom: clamp(40px, 6vw, 72px); }
+section { padding-block: clamp(48px, 7vw, 96px); }
+.hero { padding-top: clamp(48px, 9vw, 120px); padding-bottom: clamp(36px, 5vw, 64px); }
 .rule { background: linear-gradient(var(--fg), var(--fg)) no-repeat top center / calc(100% - 2 * var(--pad)) 1px; }
 
 /* The industry list: big rows, each one a link. Hover turns the row black. */
 .index { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--fg); }
 .index li { border-bottom: 1px solid var(--fg); }
 .index a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 16px;
-  padding: clamp(14px, 2vw, 22px) var(--pad); margin-inline: calc(-1 * var(--pad)); }
-.index .big { font-size: clamp(32px, 6.4vw, 84px); line-height: 1; letter-spacing: -0.03em; font-weight: 500; }
-.index .meta { color: var(--muted); text-align: right; white-space: nowrap; font-size: 15px; }
+  padding: clamp(12px, 1.4vw, 18px) var(--pad); margin-inline: calc(-1 * var(--pad)); }
+.index .big { font-size: clamp(26px, 3.4vw, 46px); line-height: 1; letter-spacing: -0.03em; font-weight: 500; }
+.index .meta { color: var(--muted); text-align: right; white-space: nowrap; font-size: 14px; }
 .index .other .big { color: var(--muted); }
 .index .other a:hover .big, .index .other a:focus-visible .big { color: var(--bg); }
 .index a:hover, .index a:focus-visible { background: var(--fg); color: var(--bg); outline: none; }
@@ -84,7 +85,7 @@ section { padding-block: clamp(56px, 9vw, 120px); }
 .grid p { margin: 10px 0 0; }
 .steps { display: grid; gap: 32px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
 .steps p { margin: 10px 0 0; color: var(--muted); }
-.steps h3 { font-size: 24px; letter-spacing: -0.01em; }
+.steps h3 { font-size: 20px; letter-spacing: -0.01em; }
 
 /* Cohort cards */
 .status { display: inline-block; margin-bottom: 14px; font-size: 14px; }
@@ -113,8 +114,8 @@ section { padding-block: clamp(56px, 9vw, 120px); }
 /* Two separate offers side by side: Programs and Fund. */
 .offers { display: grid; gap: 40px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
 .offer { border-top: 1px solid var(--fg); padding-top: 28px; display: flex; flex-direction: column; }
-.offer h2 { font-size: clamp(36px, 5vw, 64px); margin-bottom: 16px; }
-.offer p { margin: 0; font-size: 18px; max-width: 28rem; }
+.offer h2 { font-size: clamp(28px, 3vw, 40px); margin-bottom: 14px; }
+.offer p { margin: 0; font-size: 17px; max-width: 28rem; }
 .offer .actions { margin-top: auto; padding-top: 32px; }
 .either { margin: 32px 0 0; color: var(--muted); }
 
