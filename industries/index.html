@@ -17,9 +17,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=16">
+<link rel="stylesheet" href="/assets/site.css?v=17">
 </head>
 <body>
+<script src="/assets/ce.js?v=3"></script>
+<script src="/assets/platform.js?v=15"></script>
 <main>
   <section class="hero wrap">
     <p class="kicker">Industries</p>
@@ -28,8 +30,6 @@
   </section>
   <div class="wrap" style="padding-bottom:96px"><ul class="index" id="index"></ul></div>
 </main>
-<script src="/assets/ce.js?v=2"></script>
-<script src="/assets/platform.js?v=13"></script>
-<script>CEP.ready.then(function () { CEP.renderIndex(document.getElementById("index")); });</script>
+<script>CEP.live(function () { CEP.renderIndex(document.getElementById("index")); });</script>
 </body>
 </html>

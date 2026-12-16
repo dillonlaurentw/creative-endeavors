@@ -17,45 +17,63 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=16">
+<link rel="stylesheet" href="/assets/site.css?v=17">
 </head>
 <body>
-<main>
+<script src="/assets/ce.js?v=3"></script>
+<script src="/assets/platform.js?v=15"></script>
+<main id="page">
   <section class="hero wrap">
     <p class="kicker"><a href="/industries/">Industries</a></p>
-    <h1 id="name">Industry</h1>
-    <p class="sub" id="line"></p>
+    <h1 id="name">&nbsp;</h1>
+    <p class="sub" id="line">&nbsp;</p>
   </section>
-  <section class="wrap rule" style="padding-top:48px">
+  <section class="wrap rule" style="padding-top:48px" id="program-section">
     <h2>Program</h2>
     <div class="grid" id="program"></div>
+    <p class="muted" id="program-none" hidden></p>
   </section>
-  <section class="wrap" style="padding-top:0">
+  <section class="wrap" style="padding-top:0" id="partners-section">
     <h2>Partners</h2>
     <div class="grid" id="partners"></div>
-    <div class="actions"><a class="btn" id="partner-cta" href="/apply/?for=partner">Partner with us</a></div>
+    <p class="muted" id="partners-none" hidden></p>
+    <div class="actions"><a class="btn" id="partner-cta" href="/#partner">Partner with us</a></div>
+  </section>
+  <section class="wrap" id="missing" hidden>
+    <p class="muted" style="margin:0">That industry isn’t here. <a class="text-link" href="/industries/">See all industries</a></p>
   </section>
 </main>
-<script src="/assets/ce.js?v=2"></script>
-<script src="/assets/platform.js?v=13"></script>
 <script>
-CEP.ready.then(function (all) {
+(function () {
   var slug = new URLSearchParams(location.search).get("i");
-  var i = CEP.industry(slug) || all[0];
-  if (!i) return;
-  document.title = i.name + " \u00b7 Creative Endeavors";
-  document.getElementById("name").textContent = i.name;
-  document.getElementById("line").textContent = i.line;
-  var prog = document.getElementById("program");
-  if (i.program.status === "closed") prog.replaceWith(CEP.el("p", "muted", "No program open in " + i.name + " right now."));
-  else prog.appendChild(CEP.programCard(i));
-  var p = document.getElementById("partners");
-  if (i.partners.length) i.partners.forEach(function (x) { p.appendChild(CEP.partnerCard(x)); });
-  else p.replaceWith(CEP.el("p", "muted", "Partners in " + i.name + " are announced soon."));
-  var cta = document.getElementById("partner-cta");
-  cta.href = CEP.applyUrl("partner", i.slug);
-  CEP.opener(cta, { kind: "partner", industry: i.slug, hash: "partner", title: "Partner application \u00b7 " + i.name });
-});
+  var $ = function (id) { return document.getElementById(id); };
+  var partnerOpts = { kind: "partner", hash: "partner" };
+  CEP.opener($("partner-cta"), partnerOpts);
+  // Runs at once, and again only if the database has something newer. Draws the whole page each time.
+  function draw(all, settled) {
+    var i = slug ? CEP.industry(slug) : all[0];
+    var found = !!i;
+    // An industry the saved list doesn't know yet: wait for the database before saying it's missing.
+    $("page").style.visibility = found || settled ? "" : "hidden";
+    $("program-section").hidden = $("partners-section").hidden = !found;
+    $("missing").hidden = found || !settled;
+    if (!found) { if (settled) { $("name").textContent = "Not found"; $("line").textContent = ""; document.title = "Not found \u00b7 Creative Endeavors"; } return; }
+    document.title = i.name + " \u00b7 Creative Endeavors";
+    $("name").textContent = i.name;
+    $("line").textContent = i.line;
+    var closed = i.program.status === "closed";
+    $("program").replaceChildren(); $("program").hidden = closed;
+    $("program-none").hidden = !closed; $("program-none").textContent = "No program open in " + i.name + " right now.";
+    if (!closed) $("program").appendChild(CEP.programCard(i));
+    $("partners").replaceChildren(); $("partners").hidden = !i.partners.length;
+    i.partners.forEach(function (x) { $("partners").appendChild(CEP.partnerCard(x)); });
+    $("partners-none").hidden = !!i.partners.length; $("partners-none").textContent = "Partners in " + i.name + " are announced soon.";
+    $("partner-cta").href = CEP.applyUrl("partner", i.slug);
+    partnerOpts.industry = i.slug; partnerOpts.title = "Partner application \u00b7 " + i.name;
+  }
+  draw.waitsForData = true; // also hear when the database has answered, even if nothing changed
+  CEP.live(draw);
+})();
 </script>
 </body>
 </html>

@@ -2,7 +2,7 @@
    This is the one place the database address and key live; every page uses
    these two lines. The key is the public "publishable" key: it can only do
    what the rules in supabase/setup.sql allow, so it's safe in a web page.
-   Pages load this file as ce.js?v=2. When you change it, raise that number on
+   Pages load this file as ce.js?v=3. When you change it, raise that number on
    every page (search for "ce.js?v=") so browsers fetch the new copy at once. */
 (function () {
   var URL = "https://rcdjuxqojwcxfkdziwzw.supabase.co";
@@ -24,7 +24,7 @@
     applyContent: function () {
       var nodes = document.querySelectorAll("[data-content]");
       if (!nodes.length) return Promise.resolve();
-      return get("ce_site_content?select=key,value").then(function (rows) {
+      function apply(rows) {
         var map = {};
         rows.forEach(function (r) { map[r.key] = r.value; });
         nodes.forEach(function (n) {
@@ -37,11 +37,17 @@
               var el = document.createElement("p"); el.className = cls; el.textContent = p; frag.appendChild(el);
             });
             n.replaceChildren(frag);
-          } else {
+          } else if (n.textContent !== v.trim()) {
             n.textContent = v.trim();
           }
         });
-      }).catch(function () { /* keep the built-in words */ });
+      }
+      // Use what the last visit saw straight away, so the words don't change in front of people.
+      try { var c = JSON.parse(localStorage.getItem("ce.content.v1")); if (Array.isArray(c)) apply(c); } catch (e) {}
+      return get("ce_site_content?select=key,value").then(function (rows) {
+        try { localStorage.setItem("ce.content.v1", JSON.stringify(rows)); } catch (e) {}
+        apply(rows);
+      }).catch(function () { /* keep the words already shown */ });
     },
   };
 })();

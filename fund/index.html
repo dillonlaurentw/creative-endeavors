@@ -17,9 +17,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=16">
+<link rel="stylesheet" href="/assets/site.css?v=17">
 </head>
 <body class="dark">
+<script src="/assets/ce.js?v=3"></script>
+<script src="/assets/platform.js?v=15"></script>
 <main>
   <section class="wrap hero">
     <p class="kicker">Fund</p>
@@ -85,8 +87,6 @@
     <div class="actions"><a class="btn solid open-fund" href="/fund/#apply">Apply to the Fund</a></div>
   </section>
 </main>
-<script src="/assets/ce.js?v=2"></script>
-<script src="/assets/platform.js?v=13"></script>
 <script>
 CEP.ready.then(function () {
   document.querySelectorAll(".open-fund").forEach(function (b, n) { CEP.opener(b, { kind: "fund", hash: n ? null : "apply" }); });

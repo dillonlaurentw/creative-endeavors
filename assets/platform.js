@@ -1,5 +1,7 @@
 /* Creative Endeavors platform: industries, their programs and partners, and the shared header and footer.
-   Every platform page loads /assets/ce.js and then this file, and draws itself once CEP.ready resolves.
+   Every platform page loads /assets/ce.js and then this file at the top of <body> (so the header is there
+   before anything is drawn), and draws its parts with CEP.live(), which runs at once and again if the
+   database has something newer.
 
    Industries and their partners come from the database (/manage/ → Industries and Partners).
    Until the database has industries (before supabase/setup.sql section 7 has been run), the pages
@@ -26,7 +28,7 @@
 
   // Published industries and their published partners, from the database; null if there are none yet.
   function load() {
-    if (!window.CE) return Promise.resolve(null);
+    if (!window.CE) return Promise.resolve(undefined);
     return Promise.all([
       CE.get("ce_industries?select=id,slug,name,line,program_status,program_about&published=is.true&order=sort,name"),
       CE.get("ce_partners?select=name,kind,offers,industry_id&published=is.true&industry_id=not.is.null&order=sort,name")
@@ -37,7 +39,7 @@
           program: { status: i.program_status, about: i.program_about || "" },
           partners: r[1].filter(function (p) { return p.industry_id === i.id; }) };
       });
-    }).catch(function () { return null; });
+    }).catch(function () { return undefined; });
   }
 
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
@@ -66,7 +68,9 @@
     var c = el("p", ""); c.append("© 2026 Creative Endeavors");
     var mw = el("span", "foot-email", " · "); // hidden on phones
     var m = el("a", "", EMAIL); m.href = "mailto:" + EMAIL; mw.appendChild(m); c.appendChild(mw);
-    w.appendChild(c); f.appendChild(w); document.body.appendChild(f);
+    w.appendChild(c); f.appendChild(w);
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { document.body.appendChild(f); });
+    else document.body.appendChild(f);
   }
 
   function industry(slug) { return data.filter(function (i) { return i.slug === slug; })[0]; }
@@ -346,18 +350,33 @@
     render(0, 1);
   }
 
+  var hashOpened = false;
   // A button or link that opens an application. opts.hash: also opens when the address ends in #hash.
   function opener(trigger, opts) {
     trigger.addEventListener("click", function (e) { e.preventDefault(); openApply(opts); });
-    if (opts.hash && location.hash === "#" + opts.hash) setTimeout(function () { openApply(opts); }, 0);
+    if (opts.hash && !hashOpened && location.hash === "#" + opts.hash) { hashOpened = true; setTimeout(function () { openApply(opts); }, 0); }
   }
 
-  header(); footer();
-  var ready = load().then(function (rows) {
-    data = rows || DEFAULTS;
-    return data;
+  /* Pages draw at once from what the last visit saw (or the DEFAULTS on a first visit),
+     so nothing jumps while the database answers. When it does, and anything changed,
+     every page part registered with live() draws again. */
+  var CACHE = "ce.platform.v1", listeners = [], settled = false;
+  function cached() { try { var c = JSON.parse(localStorage.getItem(CACHE)); return Array.isArray(c) && c.length ? c : null; } catch (e) { return null; } }
+  data = cached() || DEFAULTS;
+  function live(fn) { listeners.push(fn); fn(data, settled); }
+  load().then(function (rows) {
+    settled = true;
+    if (rows === undefined) { listeners.forEach(function (fn) { fn(data, true); }); return; } // offline: keep what's shown
+    var fresh = rows || DEFAULTS;
+    try { if (rows) localStorage.setItem(CACHE, JSON.stringify(rows)); else localStorage.removeItem(CACHE); } catch (e) {}
+    var changed = JSON.stringify(fresh) !== JSON.stringify(data);
+    data = fresh;
+    listeners.forEach(function (fn) { if (changed || fn.waitsForData) fn(data, true); });
   });
 
-  window.CEP = { ready: ready, email: EMAIL, industry: industry, renderIndex: renderIndex, programCard: programCard,
+  header(); footer();
+  var ready = Promise.resolve(data);
+
+  window.CEP = { ready: ready, live: live, settled: function () { return settled; }, email: EMAIL, industry: industry, renderIndex: renderIndex, programCard: programCard,
     partnerCard: partnerCard, applyUrl: applyUrl, openApply: openApply, opener: opener, el: el, all: function () { return data; } };
 })();

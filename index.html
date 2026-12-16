@@ -17,9 +17,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=16">
+<link rel="stylesheet" href="/assets/site.css?v=17">
 </head>
 <body>
+<script src="/assets/ce.js?v=3"></script>
+<script src="/assets/platform.js?v=15"></script>
 <main>
   <section class="hero wrap">
     <h1 data-content="home.headline">Building the future of creative industries.</h1>
@@ -48,11 +50,9 @@
     <p class="either">Programs and the Fund are separate. Do one, do both.</p>
   </section>
 </main>
-<script src="/assets/ce.js?v=2"></script>
-<script src="/assets/platform.js?v=13"></script>
 <script>CE.applyContent && CE.applyContent();
+CEP.live(function () { CEP.renderIndex(document.getElementById("index")); });
 CEP.ready.then(function () {
-  CEP.renderIndex(document.getElementById("index"));
   CEP.opener(document.getElementById("open-program"), { kind: "program", hash: "program" });
   CEP.opener(document.getElementById("open-fund"), { kind: "fund", hash: "fund" });
   CEP.opener(document.getElementById("open-partner"), { kind: "partner", hash: "partner" });
