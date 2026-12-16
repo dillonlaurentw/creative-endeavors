@@ -20,14 +20,10 @@
       [["Record label", "A&R and artist access"], ["Streaming service", "Product insight"], ["Live music company", "Pilots at live shows"]]),
     ex("gaming", "Gaming", "Founders building for how games get made and played.", "soon", "gaming",
       [["Game publisher", "Publishing insight and playtesting"], ["Game studio", "Pilots with working teams"]]),
-    ex("ui-ux", "UI/UX & Product", "Founders building the products and interfaces people use every day.", "open", "product and design",
-      [["Tech company", "Product and design leadership"], ["Product studio", "Pilots with working teams"]]),
     ex("advertising-marketing", "Advertising & Marketing", "Founders building for how brands make, place and measure their work.", "soon", "advertising and marketing",
       [["Creative agency", "Campaign briefs and client access"], ["Consumer brand", "Real campaigns to pilot with"], ["Media company", "Distribution and audience insight"]]),
     ex("fashion", "Fashion", "Founders building for how fashion gets designed, made and sold.", "soon", "fashion",
-      [["Fashion house", "Studio access and pilots"], ["Retailer", "Pilots in stores and online"]]),
-    ex("immersive", "Immersive & XR", "Founders building for experiences people step into: XR, spatial and live.", "soon", "immersive and XR",
-      [["Experiential agency", "Live pilots"], ["Museum or venue", "Space to test with real audiences"]])
+      [["Fashion house", "Studio access and pilots"], ["Retailer", "Pilots in stores and online"]])
   ];
 
   var data = [];
