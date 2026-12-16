@@ -160,3 +160,32 @@ button.btn { font: inherit; font-weight: 500; cursor: pointer; }
 .msg.bad { color: #b3261e; }
 .dark .msg.bad { color: #ff8a80; }
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+/* Applications that open in place, under whatever was clicked. */
+.inline-apply:empty { display: none; }
+.inline-apply { margin-top: 28px; }
+.apply-box { max-width: 44rem; border-top: 1px solid var(--fg); padding-top: 24px; animation: apply-in .2s ease-out; }
+.apply-title { margin: 0 0 6px; font-size: 20px; font-weight: 500; letter-spacing: -0.01em; }
+.apply-note { margin: 0 0 4px; }
+.apply-box .form { margin-top: 18px; }
+.apply-done { padding-bottom: 8px; }
+.apply-done .muted { margin: 0; }
+#fund-form .apply-box, .two .apply-box { border-top: 0; padding-top: 0; }
+#fund-form .apply-box .form { margin-top: 0; }
+.cohort .inline-apply { margin-top: 20px; }
+.btn.is-open { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.go.is-open { color: var(--muted); }
+.text-link { align-self: center; border-bottom: 1px solid currentColor; }
+.text-link:hover { color: var(--muted); }
+@keyframes apply-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .apply-box { animation: none; } }
+
+/* Pick-one and pick-any questions, as pills. */
+.choices { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.choice { position: relative; cursor: pointer; }
+.choice input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.choice span { display: inline-block; font-size: 15px; padding: 8px 16px; min-height: 40px; border: 1px solid var(--fg); border-radius: 999px; line-height: 22px; }
+.choice:hover span { background: color-mix(in srgb, var(--fg) 8%, var(--bg)); }
+.choice input:checked + span { background: var(--fg); color: var(--bg); }
+.choice input:focus-visible + span { outline: 2px solid var(--fg); outline-offset: 2px; }
+.apply-box .msg:empty { display: none; }

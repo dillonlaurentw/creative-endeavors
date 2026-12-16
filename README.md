@@ -1,7 +1,7 @@
 # Creative Endeavors
 
 The site at [creativeendeavors.xyz](https://creativeendeavors.xyz), served by GitHub Pages from this repository.
-Plain HTML pages: the homepage, Industries (one page per industry, with its program and partners), Programs, the Fund, Apply and Events. Plus the community pages (`/introductions/`, `/partners/`, `/sign-in/`), which are a prebuilt app in `community-assets/`.
+Plain HTML pages: the homepage, Industries (one page per industry, with its program and partners), the Fund and Events. Each part has its own application, built into its page: each industry's program and partner applications on that industry's page, the Fund and investor applications on the Fund page, and all three on the homepage. The questions for each live in `FORMS` in `assets/platform.js`. `/apply/` and `/programs/` only forward old links. Plus the community pages (`/introductions/`, `/partners/`, `/sign-in/`), which are a prebuilt app in `community-assets/`.
 Data lives in the site's Supabase project.
 
 ## Manage (`/manage/`)
@@ -16,7 +16,7 @@ The admin side of the site. Admins sign in with their site account and land on a
 - **People**: add one person (with a photo), or paste a whole list of names and emails. Each person shows their events, their connections and the people they should meet (suggested from shared events and interests). Private notes are only ever seen by admins.
 - **Industries**: add or rename an industry, write its one-liner, and open, pause or hide its program. Each industry lists its partners, with a button to add one there.
 - **Partners**: the firms in each industry, what kind of firm they are and what they offer founders. Hidden partners stay off the website.
-- **Applications**: everything sent from the website's Apply page (programs, the Fund, firms that want to partner). Filter by kind and status, read each one, email them, set a status and keep private notes. Opening a new one marks it as being reviewed.
+- **Applications**: everything sent from the website's applications (programs, the Fund, partners, investors), with each one's own answers. Filter by kind and status, read each one, email them, set a status and keep private notes. Opening a new one marks it as being reviewed. A partner application can be added to Partners (unpublished) and an investor application to the Fund's investors, in one click.
 - **Fund**: the Fund's investors, each with their firm, the industry they come from, their background, their commitment and where things stand (prospect, in talks, committed, funded, passed), with totals at the top. Only admins see this.
 - **Connections**, **Website words** (the homepage headline and line under it, and the events page text) and **Admins**.
 

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex">
 <meta name="description" content="Apply to a Creative Endeavors program or the Fund, or become a partner.">
 <meta property="og:title" content="Apply · Creative Endeavors">
 <meta property="og:description" content="Apply to a Creative Endeavors program or the Fund, or become a partner.">
@@ -17,104 +18,23 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=10">
+<link rel="stylesheet" href="/assets/site.css?v=13">
 </head>
 <body>
 <main>
   <section class="hero wrap">
     <p class="kicker">Apply</p>
-    <h1 id="title">Apply to a program.</h1>
-    <p class="sub" id="intro"></p>
-    <nav class="filters" aria-label="What you're applying for" style="margin-top:32px" id="kinds">
-      <a class="pill" href="?for=program" data-k="program">Program</a>
-      <a class="pill" href="?for=fund" data-k="fund">Fund</a>
-      <a class="pill" href="?for=partner" data-k="partner">Partner</a>
-    </nav>
-  </section>
-  <section class="wrap" style="padding-top:0">
-    <form class="form" id="form" novalidate>
-      <label class="f" id="ind-wrap"><span>Industry</span><select id="industry"></select></label>
-      <label class="f" id="other-wrap" hidden><span>Which industry?</span><input id="industry-other" maxlength="200" placeholder="e.g. Publishing, sports, architecture"></label>
-      <div class="pair">
-        <label class="f"><span>Your name</span><input id="name" autocomplete="name" maxlength="200" required></label>
-        <label class="f"><span>Email</span><input id="email" type="email" autocomplete="email" maxlength="320" required></label>
-      </div>
-      <div class="pair">
-        <label class="f"><span id="company-label">Company</span><input id="company" autocomplete="organization" maxlength="200"></label>
-        <label class="f"><span>Website <em>(optional)</em></span><input id="website" type="url" placeholder="https://" maxlength="500"></label>
-      </div>
-      <label class="f"><span id="about-label">What are you building?</span><textarea id="about" rows="6" maxlength="5000" required></textarea></label>
-      <label class="hp" aria-hidden="true">Leave this empty <input id="hp" tabindex="-1" autocomplete="off"></label>
-      <p class="msg" id="msg" role="status"></p>
-      <div class="actions" style="margin-top:8px"><button class="btn solid" type="submit" id="send">Send application</button></div>
-    </form>
-    <div id="done" hidden>
-      <h2>Thanks. We’ve got it.</h2>
-      <p class="sub" style="margin-top:0">We read every application and reply by email.</p>
-      <div class="actions"><a class="btn" href="/">Back to the homepage</a></div>
-    </div>
+    <h1>Each application has its own page.</h1>
+    <div class="actions"><a class="btn" href="/#program">Programs</a><a class="btn" href="/fund/#apply">Fund</a><a class="btn" href="/#partner">Partners</a></div>
   </section>
 </main>
 <script src="/assets/ce.js?v=2"></script>
-<script src="/assets/platform.js?v=8"></script>
+<script src="/assets/platform.js?v=10"></script>
 <script>
-/* Applications go to the database through ce_apply() (supabase/setup.sql section 7)
-   and show up in /manage/ → Applications. */
+/* Old links to /apply/?for=…&i=… forward to where that application lives now. */
 (function () {
-  var COPY = {
-    program: { title: "Apply to a program.", intro: "Work directly with the leading firms and professionals in your industry.", company: "Company", about: "What are you building, and who is it for?", needsIndustry: true },
-    fund: { title: "Apply to the Fund.", intro: "Tell us what you\u2019re building. You don\u2019t need to be in a program to apply.", company: "Company", about: "What are you building, and where is it now?", needsIndustry: false },
-    partner: { title: "Become a partner.", intro: "For firms and industry professionals who want to work with the founders building for their industry.", company: "Firm", about: "How would you like to work with founders?", needsIndustry: false }
-  };
-  var q = new URLSearchParams(location.search);
-  var kind = COPY[q.get("for")] ? q.get("for") : "program";
-  var c = COPY[kind], $ = function (id) { return document.getElementById(id); };
-  document.title = c.title.replace(/\.$/, "") + " \u00b7 Creative Endeavors";
-  $("title").textContent = c.title; $("intro").textContent = c.intro;
-  $("company-label").innerHTML = ""; $("company-label").append(c.company); if (kind !== "partner") { var em = document.createElement("em"); em.textContent = "(optional)"; $("company-label").append(" ", em); }
-  $("about-label").textContent = c.about;
-  if (kind === "fund") { document.body.classList.add("dark"); document.querySelector('meta[name="theme-color"]').content = "#111111"; }
-  [].forEach.call($("kinds").children, function (a) { a.setAttribute("aria-current", String(a.dataset.k === kind)); });
-
-  CEP.ready.then(function (all) {
-    var sel = $("industry");
-    var list = all.filter(function (i) { return kind !== "program" || i.program.status !== "closed"; });
-    sel.appendChild(new Option(c.needsIndustry ? "Choose an industry" : "Any or several", ""));
-    list.forEach(function (i) { sel.appendChild(new Option(i.name, i.slug)); });
-    sel.appendChild(new Option("Something else", "other"));
-    if (q.get("i")) sel.value = q.get("i");
-    sel.onchange = function () { $("other-wrap").hidden = sel.value !== "other"; if (sel.value === "other") $("industry-other").focus(); };
-    $("other-wrap").hidden = sel.value !== "other";
-  });
-
-  function show(t, bad) { $("msg").textContent = t; $("msg").className = "msg" + (bad ? " bad" : ""); }
-  $("form").addEventListener("submit", function (e) {
-    e.preventDefault();
-    if ($("hp").value) return;
-    var v = { industry: $("industry").value, name: $("name").value.trim(), email: $("email").value.trim(), company: $("company").value.trim(), website: $("website").value.trim(), about: $("about").value.trim() };
-    if (c.needsIndustry && !v.industry) return show("Choose an industry.", true);
-    v.other = v.industry === "other" ? $("industry-other").value.trim() : "";
-    if (v.industry === "other" && !v.other) return show("Tell us which industry.", true);
-    if (v.industry === "other") v.industry = "";
-    if (!v.name) return show("Add your name.", true);
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email)) return show("Check your email address.", true);
-    if (kind === "partner" && !v.company) return show("Add your firm.", true);
-    if (v.website && !/^https?:\/\//i.test(v.website)) v.website = "https://" + v.website;
-    if (!v.about) return show("Tell us a little more.", true);
-    $("send").disabled = true; show("Sending\u2026");
-    fetch(CE.url + "/rest/v1/rpc/ce_apply", {
-      method: "POST",
-      headers: { apikey: CE.key, "Content-Type": "application/json" },
-      body: JSON.stringify({ p_kind: kind, p_industry: v.industry || null, p_name: v.name, p_email: v.email, p_company: v.company || null, p_website: v.website || null, p_about: v.about, p_industry_other: v.other || null })
-    }).then(function (r) {
-      if (r.ok) { $("form").hidden = true; $("done").hidden = false; return; }
-      return r.json().catch(function () { return {}; }).then(function (b) {
-        $("send").disabled = false;
-        if (r.status === 404) return show("Applications aren\u2019t open online yet. Email " + CEP.email + " instead.", true);
-        show((b && b.message && /Too many/.test(b.message)) ? b.message : "That didn\u2019t send. Check the fields and try again, or email " + CEP.email + ".", true);
-      });
-    }).catch(function () { $("send").disabled = false; show("That didn\u2019t send. Check your connection and try again.", true); });
-  });
+  var q = new URLSearchParams(location.search), kind = q.get("for") || "program";
+  location.replace(CEP.applyUrl(["program", "fund", "partner", "investor"].indexOf(kind) < 0 ? "program" : kind, q.get("i") || ""));
 })();
 </script>
 </body>

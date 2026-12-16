@@ -131,6 +131,8 @@ details.more[open] summary { color: var(--fg); }
 .facts { display: grid; gap: 10px; margin-top: 24px; }
 .fact { display: grid; grid-template-columns: 7em minmax(0, 1fr); gap: 12px; overflow-wrap: anywhere; }
 .fact-l { color: var(--muted); }
+.answers .fact { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+.answers { margin-bottom: 24px; }
 .prose { white-space: pre-wrap; margin: 12px 0 0; max-width: 44rem; }
 .chips + .chips { margin-top: 8px; }
 .danger-zone { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line); }
@@ -307,6 +309,6 @@ details.more[open] summary { color: var(--fg); }
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/assets/ce.js?v=2"></script>
-<script src="/manage/manage.js?v=6"></script>
+<script src="/manage/manage.js?v=7"></script>
 </body>
 </html>

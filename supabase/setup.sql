@@ -709,8 +709,8 @@ alter table public.ce_partners add column if not exists kind   text check (kind 
 alter table public.ce_partners add column if not exists offers text check (offers is null or length(offers) <= 500);
 create index if not exists ce_partners_industry on public.ce_partners (industry_id);
 
--- Applications from the website: to a program, to the Fund, or from a firm
--- that wants to partner. Only admins can read them; the public sends them
+-- Applications from the website: to an industry's program, to the Fund, from a
+-- firm that wants to partner, or from someone who wants to invest in the Fund. Only admins can read them; the public sends them
 -- through ce_apply() below.
 create table if not exists public.ce_applications (
   id          uuid primary key default gen_random_uuid(),
@@ -727,6 +727,13 @@ create table if not exists public.ce_applications (
   updated_at  timestamptz not null default now()
 );
 create index if not exists ce_applications_created on public.ce_applications (created_at desc);
+-- People who want to invest in the Fund apply from the Fund page too ('investor').
+alter table public.ce_applications drop constraint if exists ce_applications_kind_check;
+alter table public.ce_applications add constraint ce_applications_kind_check check (kind in ('program', 'fund', 'partner', 'investor'));
+-- Each application has its own questions (stage, what a partner can offer, ...);
+-- the answers are kept here as question → answer.
+alter table public.ce_applications add column if not exists answers jsonb
+  check (answers is null or (jsonb_typeof(answers) = 'object' and length(answers::text) <= 10000));
 -- An industry we don't list yet, in the applicant's words.
 alter table public.ce_applications add column if not exists industry_other text
   check (industry_other is null or length(industry_other) <= 200);
@@ -777,8 +784,9 @@ grant select, insert, update, delete on public.ce_industries, public.ce_applicat
 -- Send an application from the website. Anyone can call it; it can only add a
 -- new application, never read one. At most 5 a day from the same email.
 drop function if exists public.ce_apply(text, text, text, text, text, text, text);
+drop function if exists public.ce_apply(text, text, text, text, text, text, text, text);
 create or replace function public.ce_apply(p_kind text, p_industry text, p_name text, p_email text,
-  p_company text, p_website text, p_about text, p_industry_other text default null)
+  p_company text, p_website text, p_about text, p_industry_other text default null, p_answers jsonb default null)
 returns void
 language plpgsql
 security definer
@@ -786,18 +794,21 @@ set search_path = public
 as $$
 declare v_industry uuid;
 begin
-  if p_kind not in ('program', 'fund', 'partner') then raise exception 'Unknown kind of application'; end if;
+  if p_kind not in ('program', 'fund', 'partner', 'investor') then raise exception 'Unknown kind of application'; end if;
   if p_industry is not null and p_industry <> '' then
     select id into v_industry from public.ce_industries where slug = p_industry and published;
   end if;
   if (select count(*) from public.ce_applications where lower(email) = lower(trim(p_email)) and created_at > now() - interval '1 day') >= 5 then
     raise exception 'Too many applications from this email today. Please try again tomorrow.';
   end if;
-  insert into public.ce_applications (kind, industry_id, industry_other, name, email, company, website, about)
+  if p_answers is not null and (jsonb_typeof(p_answers) <> 'object' or length(p_answers::text) > 10000) then
+    raise exception 'Answers are too long';
+  end if;
+  insert into public.ce_applications (kind, industry_id, industry_other, name, email, company, website, about, answers)
   values (p_kind, v_industry, case when v_industry is null then nullif(left(trim(coalesce(p_industry_other, '')), 200), '') end,
           trim(p_name), lower(trim(p_email)), nullif(trim(coalesce(p_company, '')), ''),
-          nullif(trim(coalesce(p_website, '')), ''), trim(p_about));
+          nullif(trim(coalesce(p_website, '')), ''), trim(p_about), nullif(p_answers, '{}'::jsonb));
 end;
 $$;
-revoke all on function public.ce_apply(text, text, text, text, text, text, text, text) from public;
-grant execute on function public.ce_apply(text, text, text, text, text, text, text, text) to anon, authenticated;
+revoke all on function public.ce_apply(text, text, text, text, text, text, text, text, jsonb) from public;
+grant execute on function public.ce_apply(text, text, text, text, text, text, text, text, jsonb) to anon, authenticated;

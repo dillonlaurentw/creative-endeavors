@@ -822,9 +822,9 @@
 
   // Applications -------------------------------------------------------------------------------------
 
-  var APP_KINDS = [["all", "All"], ["program", "Programs"], ["fund", "Fund"], ["partner", "Partners"]];
+  var APP_KINDS = [["all", "All"], ["program", "Programs"], ["fund", "Fund"], ["partner", "Partners"], ["investor", "Investors"]];
   var APP_STATUSES = [["new", "New"], ["reviewing", "Reviewing"], ["accepted", "Accepted"], ["declined", "Declined"], ["archived", "Archived"]];
-  var APP_LABEL = { program: "Program", fund: "Fund", partner: "Partner" };
+  var APP_LABEL = { program: "Program", fund: "Fund", partner: "Partner", investor: "Investor" };
   function applicationsTab(id) {
     if (!industriesReady) return needsSetup();
     var listEl = h("ul", { class: "list" }, h("li", { class: "empty", text: "Loading…" })), right = h("div"), all = [];
@@ -839,7 +839,7 @@
         return h("li", null, h("a", { class: "row", href: "#applications/" + a.id, "aria-current": a.id === id ? "true" : null },
           h("span", { class: "main" }, h("span", { class: "t" }, a.name + (a.company ? " · " + a.company : ""), a.status === "new" ? h("span", { class: "badge", text: "New" }) : null),
             h("span", { class: "s", text: [APP_LABEL[a.kind], (industryName(a.industry_id) || (a.industry_other ? "Other: " + a.industry_other : "")), fmtDate(a.created_at)].filter(Boolean).join(" · ") }))));
-      }) : h("li", { class: "empty", text: all.length ? "Nothing matches." : "No applications yet. They arrive here from the Apply page on the website." }));
+      }) : h("li", { class: "empty", text: all.length ? "Nothing matches." : "No applications yet. They arrive here from the forms on the website." }));
     }
     function chipRow(key, opts, label) {
       var row = h("div", { class: "chips", role: "group", "aria-label": label }, opts.map(function (c) {
@@ -858,11 +858,31 @@
     return split([h("div", { class: "toolbar" }, searchBox("appQ", "Search applications", draw)),
       chipRow("appKind", APP_KINDS, "Kind"), chipRow("appStatus", [["open", "To do"]].concat(APP_STATUSES.slice(2)).concat([["all", "All"]]), "Status"), listEl], right);
   }
+  // A partner or investor application can go straight onto the Partners or Fund list.
+  function promote(a) {
+    var to = a.kind === "partner" ? { table: "ce_partners", tab: "partners", label: "Add to Partners",
+        row: { name: a.company || a.name, industry_id: a.industry_id, url: /^https?:\/\//i.test(a.website || "") ? a.website : null, published: false } }
+      : a.kind === "investor" ? { table: "ce_fund_investors", tab: "fund", label: "Add to Fund investors",
+        row: { name: a.name, email: a.email, firm: a.company, industry_id: a.industry_id, background: [a.answers && a.answers["What you do in the industry"], a.about].filter(Boolean).join(". ").slice(0, 2000), status: "prospect" } }
+      : null;
+    if (!to) return null;
+    return h("button", { class: "btn ghost", type: "button", text: to.label, onclick: function (ev) {
+      var b = ev.currentTarget; b.disabled = true;
+      sb.from(to.table).insert(to.row).select("id").single().then(function (r) {
+        if (r.error) { b.disabled = false; return fail(r.error); }
+        sb.from("ce_applications").update({ status: "accepted" }).eq("id", a.id).then(function () {
+          say(a.kind === "partner" ? "Added to Partners, unpublished. Check it, then publish." : "Added to Fund investors as a prospect.", "ok");
+          location.hash = "#" + to.tab + "/" + r.data.id;
+        });
+      });
+    } });
+  }
+
   function applicationView(a) {
     var status = h("select", { id: "ap-status" }, APP_STATUSES.map(function (s) { return h("option", { value: s[0], text: s[1], selected: a.status === s[0] }); }));
     var notes = area("ap-notes", a.notes, { rows: 4, maxlength: 5000, placeholder: "Only admins see this." });
     var form = h("form", { class: "fields", novalidate: true }, fieldWrap("Status", status), h("div"), fieldWrap("Notes", notes, { wide: true }),
-      h("div", { class: "actions" }, h("button", { class: "btn", type: "submit", text: "Save" }), h("span", { class: "spacer" }),
+      h("div", { class: "actions" }, h("button", { class: "btn", type: "submit", text: "Save" }), promote(a), h("span", { class: "spacer" }),
         h("button", { class: "link danger", type: "button", text: "Delete", onclick: function () {
           if (!confirm("Delete this application from " + a.name + "?")) return;
           sb.from("ce_applications").delete().eq("id", a.id).then(function (r) { if (r.error) return fail(r.error); say("Deleted.", "ok"); location.hash = "#applications"; });
@@ -879,7 +899,10 @@
     return [h("h2", { text: a.name }), h("p", { class: "hint", text: APP_LABEL[a.kind] + " application · " + fmtDate(a.created_at, true) }),
       h("div", { class: "facts" }, fact("Email", mail), fact(a.kind === "partner" ? "Firm" : "Company", a.company ? h("span", { text: a.company }) : null), fact("Website", site),
         fact("Industry", a.industry_id || a.industry_other ? h("span", { text: (industryName(a.industry_id) || (a.industry_other ? "Other: " + a.industry_other : "")) }) : null)),
-      h("h3", { text: a.kind === "partner" ? "How they’d like to work with founders" : "What they’re building" }), h("p", { class: "prose", text: a.about }), form];
+      h("h3", { text: a.kind === "partner" ? "How they’d like to work with founders" : a.kind === "investor" ? "Anything else" : "What they’re building" }), h("p", { class: "prose", text: a.about }),
+      // The questions that application asks, besides the main one.
+      a.answers && Object.keys(a.answers).length ? h("div", { class: "facts answers" }, Object.keys(a.answers).map(function (k) { return fact(k, h("span", { text: String(a.answers[k]) })); })) : null,
+      form];
   }
 
   // The Fund's investors -------------------------------------------------------------------------------

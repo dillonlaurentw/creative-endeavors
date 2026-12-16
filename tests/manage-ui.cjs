@@ -31,7 +31,7 @@ function rpc(fn, a) {
   if (fn === 'ce_is_admin') return true;
   if (fn === 'ce_apply') {
     const ind = db.ce_industries.find(x => x.slug === a.p_industry && x.published);
-    const row = { id: uid(), kind: a.p_kind, industry_id: ind ? ind.id : null, industry_other: ind ? null : (a.p_industry_other || null), name: a.p_name, email: a.p_email, company: a.p_company || null, website: a.p_website || null, about: a.p_about, status: 'new', notes: null, created_at: new Date().toISOString() };
+    const row = { answers: a.p_answers || null, id: uid(), kind: a.p_kind, industry_id: ind ? ind.id : null, industry_other: ind ? null : (a.p_industry_other || null), name: a.p_name, email: a.p_email, company: a.p_company || null, website: a.p_website || null, about: a.p_about, status: 'new', notes: null, created_at: new Date().toISOString() };
     db.ce_applications.push(row); return row.id;
   }
   if (fn === 'ce_connect_event') {
@@ -291,19 +291,58 @@ async function handle(route) {
 
   // Someone applies on the website.
   const ap = await ctx.newPage(); ap.on('pageerror', e => errors.push('apply: ' + e.message));
-  await ap.goto('http://localhost:8766/apply/?for=program&i=music'); await ap.waitForSelector('form');
+  async function fillApp(page, root, v) {
+    const q = (n) => page.locator(root + ' [name=' + n + ']').first();
+    if (v.industry) await page.locator(root + ' select').first().selectOption(v.industry);
+    if (v.other) await q('other').fill(v.other);
+    await q('name').fill(v.name); await q('email').fill(v.email);
+    if (v.company) await q('company').fill(v.company);
+    for (const [k, val] of Object.entries(v.text || {})) await q(k).fill(val);
+    for (const c of v.pick || []) await page.locator(root + ' .choice', { hasText: c }).first().click();
+    await page.locator(root + ' button[type=submit]').first().click();
+    await page.waitForSelector(root + ' .apply-done:not([hidden])');
+  }
+  const last = () => db.ce_applications[db.ce_applications.length - 1];
+  // Old /apply/ links forward to where each application lives.
+  await ap.goto('http://localhost:8766/apply/?for=program&i=music'); await ap.waitForURL(/industries\/industry\/\?i=music#apply/);
+  await ap.waitForSelector('.cohort form');
+  ok(await ap.locator('.cohort .f span', { hasText: 'Who in music is it for' }).count() === 1, 'music program asks its own question');
   await ap.screenshot({ path: S + '/pub-apply.png', fullPage: true });
-  await ap.fill('#name', 'Ava Brooks'); await ap.fill('#email', 'ava@example.com');
-  await ap.fill('#company', 'Loopline'); await ap.fill('#website', 'https://loopline.example');
-  await ap.fill('#about', 'A tool that lets labels test unreleased songs with real listeners before launch.');
-  await ap.click('#send'); await ap.waitForSelector('text=We’ve got it');
-  ok(db.ce_applications.length === 1 && db.ce_applications[0].industry_id === music.id, 'application arrives with its industry');
+  await fillApp(ap, '.cohort', { name: 'Ava Brooks', email: 'ava@example.com', company: 'Loopline',
+    text: { building: 'A tool that lets labels test unreleased songs with real listeners before launch.', who_for: 'Labels and artists' }, pick: ['Building it'] });
+  ok(db.ce_applications.length === 1 && last().industry_id === music.id && last().answers['Where is it now?'] === 'Building it', 'program application arrives with its industry and answers');
   db.ce_applications.push({ id: uid(), kind: 'fund', industry_id: db.ce_industries[1].id, name: 'Jordan Ellis', email: 'jordan@example.com', company: 'Framewise', website: null, about: 'Pre-visualization for indie film crews.', status: 'new', notes: null, created_at: new Date().toISOString() });
-  db.ce_applications.push({ id: uid(), kind: 'partner', industry_id: db.ce_industries[2].id, name: 'Priya Shah', email: 'priya@example.com', company: 'Arcfield Games', website: null, about: 'We’d like to give founders early access to our engine team.', status: 'new', notes: null, created_at: new Date().toISOString() });
-  await ap.goto('http://localhost:8766/apply/?for=program&i=other'); await ap.waitForSelector('#other-wrap:not([hidden])');
-  await ap.fill('#industry-other', 'Sports media'); await ap.fill('#name', 'Lee Park'); await ap.fill('#email', 'lee@example.com');
-  await ap.fill('#about', 'Highlights tooling for leagues.'); await ap.click('#send'); await ap.waitForSelector('text=We’ve got it');
+  await ap.goto('http://localhost:8766/industries/#other'); await ap.waitForSelector('.inline-apply [name=other]:visible');
+  await fillApp(ap, '.index + .inline-apply', { other: 'Sports media', name: 'Lee Park', email: 'lee@example.com', text: { building: 'Highlights tooling for leagues.', who_for: 'Leagues' }, pick: ['An idea'] });
   ok(db.ce_applications.some(x => x.name === 'Lee Park' && x.industry_other === 'Sports media' && !x.industry_id), 'unlisted industry application');
+
+  // Partners apply from an industry page, without leaving it.
+  await ap.goto('http://localhost:8766/industries/industry/?i=gaming'); await ap.waitForSelector('#partner-cta');
+  await ap.click('#partner-cta'); await ap.waitForSelector('#partner-slot form');
+  ok(await ap.locator('#partner-slot select').count() === 0, 'industry partner form has its industry set');
+  await fillApp(ap, '#partner-slot', { name: 'Priya Shah', email: 'priya@example.com', company: 'Arcfield Games',
+    text: { role: 'Head of partnerships', building: 'We’d like to give founders early access to our engine team.' }, pick: ['Mentorship', 'Pilots and projects'] });
+  ok(last().kind === 'partner' && last().industry_id === db.ce_industries.find(i => i.slug === 'gaming').id && last().answers['What could you offer founders?'] === 'Mentorship, Pilots and projects', 'partner applies from the industry page with what they offer');
+  ok(ap.url().includes('/industries/industry/'), 'stays on the industry page');
+
+  // The Fund page has the Fund application, and a separate one for investors.
+  await ap.goto('http://localhost:8766/fund/'); await ap.waitForSelector('#fund-form form');
+  await fillApp(ap, '#fund-form', { name: 'Noa Kim', email: 'noa@example.com', company: 'Royalty Desk',
+    text: { building: 'Rights management for indie musicians.', team: 'Noa (ex-label ops) and Eli (engineer).' }, pick: ['Product, early users'] });
+  ok(last().kind === 'fund' && last().answers['Who’s building it?'], 'fund application on the Fund page');
+  await ap.click('.hero a[href="#invest"]'); await ap.waitForSelector('#invest-slot form');
+  await fillApp(ap, '#invest-slot', { industry: 'music', name: 'Rae Collins', email: 'rae@example.com', company: 'Collins Management',
+    text: { role: 'Artist manager', building: 'Fifteen years managing touring artists.' }, pick: ['Investing', 'Introductions'] });
+  ok(last().kind === 'investor' && last().industry_id === music.id, 'investor applies from the Fund page');
+
+  // The homepage opens each one in place, one at a time.
+  await ap.goto('http://localhost:8766/'); await ap.waitForSelector('.index .other');
+  await ap.click('#open-fund'); await ap.waitForSelector('#offer-slot .apply-fund');
+  await ap.click('#open-partner'); await ap.waitForSelector('#offer-slot .apply-partner');
+  ok(await ap.locator('#offer-slot form').count() === 1, 'homepage opens one form at a time');
+  await ap.click('#open-program'); await ap.waitForSelector('#offer-slot .apply-program');
+  await ap.locator('#offer-slot select').selectOption('gaming');
+  ok(await ap.locator('#offer-slot .f span', { hasText: 'Who in gaming is it for' }).count() === 1, 'program question follows the industry picked');
   await ap.close();
   await go('#applications', 'text=Ava Brooks');
   await p.click('text=Ava Brooks'); await p.waitForSelector('#ap-status');
@@ -312,6 +351,12 @@ async function handle(route) {
   await p.screenshot({ path: S + '/m-applications.png', fullPage: true });
   await p.selectOption('#ap-status', 'accepted'); await p.fill('#ap-notes', 'Intro to Northside.'); await p.click('form.fields button[type=submit]'); await statusHas('Saved');
   ok(db.ce_applications[0].status === 'accepted' && db.ce_applications[0].notes === 'Intro to Northside.', 'application status and notes saved');
+  await go('#applications', 'text=Priya Shah'); await p.click('text=Priya Shah'); await p.click('text=Add to Partners');
+  await p.waitForFunction(() => location.hash.startsWith('#partners/'));
+  ok(db.ce_partners.some(x => x.name === 'Arcfield Games' && !x.published), 'partner application becomes an unpublished partner');
+  await go('#applications', 'text=Rae Collins'); await p.click('text=Rae Collins'); await p.click('text=Add to Fund investors');
+  await p.waitForFunction(() => location.hash.startsWith('#fund/'));
+  ok(db.ce_fund_investors.some(x => x.name === 'Rae Collins' && x.status === 'prospect' && x.industry_id === music.id), 'investor application becomes a Fund prospect');
 
   // The Fund's investors.
   await go('#fund/new', '#iv-name');

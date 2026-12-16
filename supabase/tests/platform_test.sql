@@ -49,6 +49,13 @@ begin
   perform ce_apply('fund', null, 'Ben Founder', 'ben@example.com', null, '', 'Raising for a fashion platform.');
   perform ce_apply('partner', 'test-hidden', 'Cy Firm', 'cy@example.com', 'Cy Studios', null, 'We want to partner.');
   perform ce_apply('program', 'other', 'Dee Founder', 'dee@example.com', null, null, 'A tool for sports media.', ' Sports media ');
+  perform ce_apply('investor', 'music', 'Eve Investor', 'eve@example.com', 'Eve Mgmt', null, 'Managed artists for ten years.', null,
+    '{"What you do in the industry": "Artist manager", "How would you want to be involved?": "Investing, Introductions"}'::jsonb);
+  begin
+    perform ce_apply('fund', null, 'x', 'x@example.com', null, null, 'x', null, '["not", "an", "object"]'::jsonb);
+    assert false, 'non-object answers allowed';
+  exception when raise_exception then null;
+  end;
   begin
     perform ce_apply('grant', null, 'x', 'x@example.com', null, null, 'x');
     assert false, 'unknown kind allowed';
@@ -112,7 +119,9 @@ select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-1111111
 do $$
 declare r record;
 begin
-  assert (select count(*) from ce_applications) = 8, 'admin sees all applications';
+  assert (select count(*) from ce_applications) = 9, 'admin sees all applications';
+  assert (select answers->>'What you do in the industry' from ce_applications where name = 'Eve Investor') = 'Artist manager', 'investor answers kept';
+  assert (select kind from ce_applications where name = 'Eve Investor') = 'investor', 'investor kind kept';
   assert (select industry_other from ce_applications where email = 'dee@example.com') = 'Sports media', 'unlisted industry kept';
   assert (select industry_other from ce_applications where email = 'ada@example.com' and industry_id is not null) is null, 'no other text for a listed industry';
   select * into r from ce_applications where name = 'Ada Founder';
