@@ -10,27 +10,27 @@
   var PLATFORM = [
     { slug: "film-television", name: "Film & Television",
       line: "Founders building for how film and TV get made and watched.",
-      program: { status: "open", about: "One-on-one, built around what you’re building, alongside the studios, networks and platforms you’re building for." },
+      program: { status: "open", about: "Work directly with the studios, networks and platforms in this industry. Tailored to your company." },
       partners: [ { kind: "Film studio", gives: "Production insight and pilots" }, { kind: "Streaming platform", gives: "Product and distribution insight" }, { kind: "Post-production house", gives: "Workflow access and testing" } ] },
     { slug: "music", name: "Music",
       line: "Founders building for how music gets made, released and heard.",
-      program: { status: "open", about: "One-on-one, built around what you’re building, alongside the labels, artists and platforms you’re building for." },
+      program: { status: "open", about: "Work directly with the labels, artists and platforms in this industry. Tailored to your company." },
       partners: [ { kind: "Record label", gives: "A&R and artist access" }, { kind: "Streaming service", gives: "Product insight" }, { kind: "Live music company", gives: "Pilots at live shows" } ] },
     { slug: "gaming", name: "Gaming",
       line: "Founders building for how games get made and played.",
-      program: { status: "soon", about: "One-on-one, built around what you’re building, alongside the studios, publishers and players you’re building for." },
+      program: { status: "soon", about: "Work directly with the studios, publishers and players in this industry. Tailored to your company." },
       partners: [ { kind: "Game publisher", gives: "Publishing insight and playtesting" }, { kind: "Game studio", gives: "Pilots with working teams" } ] },
     { slug: "ui-ux", name: "UI/UX & Product",
       line: "Founders building the products and interfaces people use every day.",
-      program: { status: "open", about: "One-on-one, built around what you’re building, alongside the brands and product teams you’re building for." },
+      program: { status: "open", about: "Work directly with the brands and product teams in this industry. Tailored to your company." },
       partners: [ { kind: "Consumer brand", gives: "Real products to build for" }, { kind: "Design agency", gives: "Design leadership" } ] },
     { slug: "fashion", name: "Fashion",
       line: "Founders building for how fashion gets designed, made and sold.",
-      program: { status: "soon", about: "One-on-one, built around what you’re building, alongside the houses, brands and retailers you’re building for." },
+      program: { status: "soon", about: "Work directly with the houses, brands and retailers in this industry. Tailored to your company." },
       partners: [ { kind: "Fashion house", gives: "Studio access and pilots" }, { kind: "Retailer", gives: "Pilots in stores and online" } ] },
     { slug: "immersive", name: "Immersive & XR",
       line: "Founders building for experiences people step into: XR, spatial and live.",
-      program: { status: "soon", about: "One-on-one, built around what you’re building, alongside the venues, agencies and audiences you’re building for." },
+      program: { status: "soon", about: "Work directly with the venues, agencies and audiences in this industry. Tailored to your company." },
       partners: [ { kind: "Experiential agency", gives: "Live pilots" }, { kind: "Museum or venue", gives: "Space to test with real audiences" } ] }
   ];
 
@@ -83,7 +83,7 @@
     d.appendChild(el("span", "status" + (c.status === "open" ? " open" : ""), c.status === "open" ? "Applications open" : "Opening soon"));
     d.appendChild(el("h3", "", i.name + (withName ? "" : " program")));
     d.appendChild(el("p", "", c.about));
-    d.appendChild(el("p", "facts", "One-on-one \u00B7 Apply anytime"));
+    d.appendChild(el("p", "facts", "Apply anytime"));
     var go = el("a", "go", c.status === "open" ? "Apply" : "Get notified");
     go.href = withName ? "/industries/industry/?i=" + i.slug : "mailto:" + EMAIL + "?subject=" + encodeURIComponent((c.status === "open" ? "Apply: " : "Notify me: ") + i.name + " program");
     if (withName) go.textContent = "See " + i.name;
