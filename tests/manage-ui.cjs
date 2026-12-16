@@ -14,7 +14,7 @@ const SUPA = fs.readFileSync(__dirname + '/../assets/ce.js', 'utf8').match(/var 
 const UMD = fs.readFileSync(process.argv[3]);
 const ADMIN = { id: '11111111-1111-1111-1111-111111111111', email: 'admin@example.com', aud: 'authenticated', role: 'authenticated' };
 let n = 0; const uid = () => '00000000-0000-4000-8000-' + String(++n).padStart(12, '0');
-const db = { ce_events: [], ce_people: [], ce_event_people: [], ce_connections: [], ce_partners: [], ce_site_content: [], ce_admins: [{ email: ADMIN.email, created_at: new Date().toISOString() }] };
+const db = { ce_events: [], ce_people: [], ce_event_people: [], ce_connections: [], ce_partners: [], ce_industries: [], ce_applications: [], ce_fund_investors: [], ce_site_content: [], ce_admins: [{ email: ADMIN.email, created_at: new Date().toISOString() }] };
 const keyOf = { ce_event_people: ['event_id', 'person_id'], ce_site_content: ['key'], ce_admins: ['email'] };
 const calls = [];
 function filt(rows, q) {
@@ -29,6 +29,11 @@ function filt(rows, q) {
 }
 function rpc(fn, a) {
   if (fn === 'ce_is_admin') return true;
+  if (fn === 'ce_apply') {
+    const ind = db.ce_industries.find(x => x.slug === a.p_industry && x.published);
+    const row = { id: uid(), kind: a.p_kind, industry_id: ind ? ind.id : null, name: a.p_name, email: a.p_email, company: a.p_company || null, website: a.p_website || null, about: a.p_about, status: 'new', notes: null, created_at: new Date().toISOString() };
+    db.ce_applications.push(row); return row.id;
+  }
   if (fn === 'ce_connect_event') {
     const ids = db.ce_event_people.filter(x => x.event_id === a.p_event).map(x => x.person_id).sort(); let made = 0;
     for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) if (!db.ce_connections.some(c => c.person_a === ids[i] && c.person_b === ids[j] && c.kind === 'met')) { db.ce_connections.push({ id: uid(), person_a: ids[i], person_b: ids[j], kind: 'met', event_id: a.p_event, created_at: new Date().toISOString() }); made++; }
@@ -188,7 +193,7 @@ async function handle(route) {
   // Upcoming event.
   await go('#events/new', '#ev-title');
   ok(await p.isVisible('label:has-text("What to expect")'), 'upcoming asks what to expect');
-  await p.fill('#ev-title', 'Founders Dinner'); await p.fill('#ev-when', '2026-12-10T19:00'); await p.fill('#ev-city', 'Brooklyn'); await p.fill('#ev-link', 'not a link');
+  await p.fill('#ev-title', 'Founders Dinner'); await p.fill('#ev-when', new Date(Date.now() + 365 * 864e5).toISOString().slice(0, 10) + 'T19:00'); await p.fill('#ev-city', 'Brooklyn'); await p.fill('#ev-link', 'not a link');
   await p.click('.actions button:has-text("Save as draft")'); await statusHas('https://');
   await p.fill('#ev-link', 'https://rsvp.example'); await p.click('.actions button:has-text("Save as draft")'); await statusHas('draft');
   ok(db.ce_events.length === 2 && !db.ce_events[1].published, 'upcoming saved as draft');
@@ -210,8 +215,8 @@ async function handle(route) {
   await p.screenshot({ path: S + '/m-person.png', fullPage: true });
 
   // Website words.
-  await go('#content', '#c-home-lede');
-  await p.fill('#c-home-lede', 'A think tank for creative people.'); await p.click('.content-item:has(#c-home-lede) button'); await statusHas('live');
+  await go('#content', '#c-home-headline');
+  await p.fill('#c-home-headline', 'A think tank for creative people.'); await p.click('.content-item:has(#c-home-headline) button'); await statusHas('live');
   ok(db.ce_site_content[0].value === 'A think tank for creative people.', 'website words saved');
 
   // Start screen now shows what's coming and what needs work.
@@ -250,7 +255,7 @@ async function handle(route) {
   // Public pages.
   const pub = await ctx.newPage(); pub.on('pageerror', e => errors.push('public: ' + e.message));
   await pub.setViewportSize({ width: 1280, height: 900 });
-  await pub.goto('http://localhost:8766/'); await pub.waitForFunction(() => document.querySelector('.lede').textContent.includes('creative people')); ok(true, 'home shows edited headline');
+  await pub.goto('http://localhost:8766/'); await pub.waitForFunction(() => document.querySelector('h1').textContent.includes('creative people')); ok(true, 'home shows edited headline');
   await pub.goto('http://localhost:8766/events/'); await pub.waitForSelector('#past img');
   ok(!(await pub.isVisible('text=Founders Dinner')), 'draft not public');
   await pub.screenshot({ path: S + '/pub-events.png', fullPage: true });
@@ -265,6 +270,63 @@ async function handle(route) {
   await pub.goto('http://localhost:8766/events/event/?e=' + salon.slug); await pub.waitForSelector('.story');
   ok(await pub.evaluate(() => document.documentElement.scrollWidth <= 390), 'event page fits a phone');
   await pub.screenshot({ path: S + '/pub-event-phone.png', fullPage: true });
+
+  // Industries, programs, partners, applications and the Fund.
+  await p.setViewportSize({ width: 1280, height: 900 });
+  await go('#industries/new', '#in-name');
+  await p.fill('#in-name', 'Music'); await p.fill('#in-line', 'Products for how music gets made, released and heard.');
+  await p.selectOption('#in-status', 'open'); await p.fill('#in-about', 'Work directly with leading firms and professionals in music.');
+  await p.click('form.fields button[type=submit]'); await statusHas('live');
+  const music = db.ce_industries.find(x => x.name === 'Music');
+  ok(music && music.slug === 'music' && music.program_status === 'open', 'industry added with its program');
+  for (const [n, sl] of [['Film & Television', 'film-television'], ['Gaming', 'gaming']]) db.ce_industries.push({ id: uid(), name: n, slug: sl, line: '', program_status: 'soon', program_about: '', sort: 20, published: true, created_at: new Date().toISOString(), updated_at: new Date().toISOString() });
+  await go('#industries/' + music.id, 'text=Partners in Music');
+  await p.click('text=+ Add a partner here'); await p.waitForSelector('#pa-name');
+  await p.fill('#pa-name', 'Northside Records'); await p.fill('#pa-kind', 'Record label'); await p.fill('#pa-offers', 'A&R and release support');
+  await p.click('form.fields button[type=submit]'); await p.waitForFunction(() => document.querySelector('#status').textContent.length > 0);
+  const np = db.ce_partners.find(x => x.name === 'Northside Records');
+  ok(np && np.industry_id === music.id && np.kind === 'Record label', 'partner added to an industry');
+  await go('#industries/' + music.id, 'text=Northside Records');
+  await p.screenshot({ path: S + '/m-industry.png', fullPage: true });
+
+  // Someone applies on the website.
+  const ap = await ctx.newPage(); ap.on('pageerror', e => errors.push('apply: ' + e.message));
+  await ap.goto('http://localhost:8766/apply/?for=program&i=music'); await ap.waitForSelector('form');
+  await ap.screenshot({ path: S + '/pub-apply.png', fullPage: true });
+  await ap.fill('#name', 'Ava Brooks'); await ap.fill('#email', 'ava@example.com');
+  await ap.fill('#company', 'Loopline'); await ap.fill('#website', 'https://loopline.example');
+  await ap.fill('#about', 'A tool that lets labels test unreleased songs with real listeners before launch.');
+  await ap.click('#send'); await ap.waitForSelector('text=We’ve got it');
+  ok(db.ce_applications.length === 1 && db.ce_applications[0].industry_id === music.id, 'application arrives with its industry');
+  db.ce_applications.push({ id: uid(), kind: 'fund', industry_id: db.ce_industries[1].id, name: 'Jordan Ellis', email: 'jordan@example.com', company: 'Framewise', website: null, about: 'Pre-visualization for indie film crews.', status: 'new', notes: null, created_at: new Date().toISOString() });
+  db.ce_applications.push({ id: uid(), kind: 'partner', industry_id: db.ce_industries[2].id, name: 'Priya Shah', email: 'priya@example.com', company: 'Arcfield Games', website: null, about: 'We’d like to give founders early access to our engine team.', status: 'new', notes: null, created_at: new Date().toISOString() });
+  await ap.close();
+  await go('#applications', 'text=Ava Brooks');
+  await p.click('text=Ava Brooks'); await p.waitForSelector('#ap-status');
+  await p.waitForFunction(() => document.querySelector('#ap-status').value === 'reviewing');
+  ok(db.ce_applications[0].status === 'reviewing', 'opening an application marks it reviewing');
+  await p.screenshot({ path: S + '/m-applications.png', fullPage: true });
+  await p.selectOption('#ap-status', 'accepted'); await p.fill('#ap-notes', 'Intro to Northside.'); await p.click('form.fields button[type=submit]'); await statusHas('Saved');
+  ok(db.ce_applications[0].status === 'accepted' && db.ce_applications[0].notes === 'Intro to Northside.', 'application status and notes saved');
+
+  // The Fund's investors.
+  await go('#fund/new', '#iv-name');
+  await p.fill('#iv-name', 'Dana Reyes'); await p.fill('#iv-firm', 'Reyes Music Group'); await p.selectOption('#iv-ind', music.id);
+  await p.fill('#iv-bg', '20 years running an independent label.'); await p.fill('#iv-amt', '250000'); await p.selectOption('#iv-status', 'committed');
+  await p.click('form.fields button[type=submit]'); await statusHas('Saved');
+  const inv = db.ce_fund_investors.find(x => x.name === 'Dana Reyes');
+  ok(inv && Number(inv.commitment) === 250000 && inv.industry_id === music.id, 'investor saved with commitment and industry');
+  db.ce_fund_investors.push({ id: uid(), name: 'Marcus Lee', email: null, firm: 'Lee Pictures', industry_id: db.ce_industries[1].id, background: 'Producer, two studio features.', commitment: 100000, status: 'in_talks', notes: null, created_at: new Date().toISOString(), updated_at: new Date().toISOString() });
+  await go('#fund/' + inv.id, '.stats');
+  await p.waitForFunction(() => document.querySelector('.stats').textContent.includes('$250,000'));
+  ok(true, 'fund totals committed');
+  await p.screenshot({ path: S + '/m-fund.png', fullPage: true });
+
+  // The public industry page shows the program and partner from the database.
+  await pub.setViewportSize({ width: 1280, height: 900 });
+  await pub.goto('http://localhost:8766/industries/industry/?i=music'); await pub.waitForSelector('text=Northside Records');
+  ok(!(await pub.isVisible('.preview')), 'real data, no preview bar');
+  await pub.screenshot({ path: S + '/pub-industry.png', fullPage: true });
 
   const real = errors.filter(e => !/fonts\.g|net::ERR|Failed to load resource/.test(e));
   console.log(real.length ? 'ERRORS:\n' + real.join('\n') : 'no page errors');

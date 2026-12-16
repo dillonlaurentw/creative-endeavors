@@ -11,6 +11,7 @@
 --   4. Who can see and change what.
 --   5. Members and introductions (/sign-in/ and /introductions/).
 --   6. Photo storage.
+--   7. Industries, programs, applications and the Fund's investors.
 --
 -- Everything is a table starting with ce_ (Creative Endeavors).
 
@@ -168,7 +169,7 @@ create table if not exists public.ce_partners (
   updated_at  timestamptz not null default now()
 );
 
--- The words on the public pages, by key (home.lede, home.intro, …). A page
+-- The words on the public pages, by key (home.headline, home.sub, …). A page
 -- keeps its own built-in words for any key that isn't set here.
 create table if not exists public.ce_site_content (
   key        text primary key check (key ~ '^[a-z0-9_.-]{1,80}$'),
@@ -670,3 +671,128 @@ begin
       using (bucket_id = 'ce-photos' and public.ce_is_admin())$p$;
   end if;
 end $$;
+
+-- 7. Industries, programs, applications and the Fund ---------------------------------
+
+-- The industries on the website (/industries/), each with its program.
+-- program_status: open (taking applications), soon (opening soon) or closed (hidden).
+create table if not exists public.ce_industries (
+  id             uuid primary key default gen_random_uuid(),
+  slug           text not null unique check (slug ~ '^[a-z0-9-]{1,60}$'),
+  name           text not null check (length(trim(name)) between 1 and 100),
+  line           text check (line is null or length(line) <= 500),
+  program_status text not null default 'soon' check (program_status in ('open', 'soon', 'closed')),
+  program_about  text check (program_about is null or length(program_about) <= 2000),
+  sort           integer not null default 0,
+  published      boolean not null default false,
+  created_at     timestamptz not null default now(),
+  updated_at     timestamptz not null default now()
+);
+
+-- The first time this runs, start with the six industries (as drafts would hide
+-- the whole section, they start published; change or hide them in /manage/ → Industries).
+insert into public.ce_industries (slug, name, line, program_status, program_about, sort, published)
+select v.* from (values
+  ('film-television', 'Film & Television', 'Founders building for how film and TV get made and watched.', 'open', 'Work directly with leading firms and professionals in film and television. Tailored to your company.', 10, true),
+  ('music', 'Music', 'Founders building for how music gets made, released and heard.', 'open', 'Work directly with leading firms and professionals in music. Tailored to your company.', 20, true),
+  ('gaming', 'Gaming', 'Founders building for how games get made and played.', 'soon', 'Work directly with leading firms and professionals in gaming. Tailored to your company.', 30, true),
+  ('ui-ux', 'UI/UX & Product', 'Founders building the products and interfaces people use every day.', 'open', 'Work directly with leading firms and professionals in product and design. Tailored to your company.', 40, true),
+  ('fashion', 'Fashion', 'Founders building for how fashion gets designed, made and sold.', 'soon', 'Work directly with leading firms and professionals in fashion. Tailored to your company.', 50, true),
+  ('immersive', 'Immersive & XR', 'Founders building for experiences people step into: XR, spatial and live.', 'soon', 'Work directly with leading firms and professionals in immersive and XR. Tailored to your company.', 60, true)
+) as v(slug, name, line, program_status, program_about, sort, published)
+where not exists (select 1 from public.ce_industries);
+
+-- Partners (section 3) can belong to an industry, with what kind of firm they
+-- are and what they offer founders. Partners with no industry are general partners.
+alter table public.ce_partners add column if not exists industry_id uuid references public.ce_industries(id) on delete set null;
+alter table public.ce_partners add column if not exists kind   text check (kind is null or length(kind) <= 200);
+alter table public.ce_partners add column if not exists offers text check (offers is null or length(offers) <= 500);
+create index if not exists ce_partners_industry on public.ce_partners (industry_id);
+
+-- Applications from the website: to a program, to the Fund, or from a firm
+-- that wants to partner. Only admins can read them; the public sends them
+-- through ce_apply() below.
+create table if not exists public.ce_applications (
+  id          uuid primary key default gen_random_uuid(),
+  kind        text not null check (kind in ('program', 'fund', 'partner')),
+  industry_id uuid references public.ce_industries(id) on delete set null,
+  name        text not null check (length(trim(name)) between 1 and 200),
+  email       text not null check (length(email) <= 320 and email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
+  company     text check (company is null or length(company) <= 200),
+  website     text check (website is null or (length(website) <= 500 and website ~* '^https?://')),
+  about       text not null check (length(trim(about)) between 1 and 5000),
+  status      text not null default 'new' check (status in ('new', 'reviewing', 'accepted', 'declined', 'archived')),
+  notes       text check (notes is null or length(notes) <= 5000),
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+create index if not exists ce_applications_created on public.ce_applications (created_at desc);
+
+-- The Fund's investors (LPs): admins only. Every investor should come from one
+-- of the industries; background says how.
+create table if not exists public.ce_fund_investors (
+  id          uuid primary key default gen_random_uuid(),
+  name        text not null check (length(trim(name)) between 1 and 200),
+  email       text check (email is null or length(email) <= 320),
+  firm        text check (firm is null or length(firm) <= 200),
+  industry_id uuid references public.ce_industries(id) on delete set null,
+  background  text check (background is null or length(background) <= 2000),
+  commitment  numeric(14, 2) check (commitment is null or commitment >= 0),
+  status      text not null default 'prospect' check (status in ('prospect', 'in_talks', 'committed', 'funded', 'passed')),
+  notes       text check (notes is null or length(notes) <= 5000),
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+
+drop trigger if exists ce_industries_touch on public.ce_industries;
+create trigger ce_industries_touch before update on public.ce_industries for each row execute function public.ce_touch();
+drop trigger if exists ce_applications_touch on public.ce_applications;
+create trigger ce_applications_touch before update on public.ce_applications for each row execute function public.ce_touch();
+drop trigger if exists ce_fund_investors_touch on public.ce_fund_investors;
+create trigger ce_fund_investors_touch before update on public.ce_fund_investors for each row execute function public.ce_touch();
+
+alter table public.ce_industries     enable row level security;
+alter table public.ce_applications   enable row level security;
+alter table public.ce_fund_investors enable row level security;
+
+drop policy if exists ce_industries_public on public.ce_industries;
+create policy ce_industries_public on public.ce_industries for select to anon, authenticated
+  using (published or public.ce_is_admin());
+drop policy if exists ce_industries_admin on public.ce_industries;
+create policy ce_industries_admin on public.ce_industries for all to authenticated
+  using (public.ce_is_admin()) with check (public.ce_is_admin());
+drop policy if exists ce_applications_admin on public.ce_applications;
+create policy ce_applications_admin on public.ce_applications for all to authenticated
+  using (public.ce_is_admin()) with check (public.ce_is_admin());
+drop policy if exists ce_fund_investors_admin on public.ce_fund_investors;
+create policy ce_fund_investors_admin on public.ce_fund_investors for all to authenticated
+  using (public.ce_is_admin()) with check (public.ce_is_admin());
+
+grant select on public.ce_industries to anon;
+grant select, insert, update, delete on public.ce_industries, public.ce_applications, public.ce_fund_investors to authenticated;
+
+-- Send an application from the website. Anyone can call it; it can only add a
+-- new application, never read one. At most 5 a day from the same email.
+create or replace function public.ce_apply(p_kind text, p_industry text, p_name text, p_email text,
+  p_company text, p_website text, p_about text)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare v_industry uuid;
+begin
+  if p_kind not in ('program', 'fund', 'partner') then raise exception 'Unknown kind of application'; end if;
+  if p_industry is not null and p_industry <> '' then
+    select id into v_industry from public.ce_industries where slug = p_industry and published;
+  end if;
+  if (select count(*) from public.ce_applications where lower(email) = lower(trim(p_email)) and created_at > now() - interval '1 day') >= 5 then
+    raise exception 'Too many applications from this email today. Please try again tomorrow.';
+  end if;
+  insert into public.ce_applications (kind, industry_id, name, email, company, website, about)
+  values (p_kind, v_industry, trim(p_name), lower(trim(p_email)), nullif(trim(coalesce(p_company, '')), ''),
+          nullif(trim(coalesce(p_website, '')), ''), trim(p_about));
+end;
+$$;
+revoke all on function public.ce_apply(text, text, text, text, text, text, text) from public;
+grant execute on function public.ce_apply(text, text, text, text, text, text, text) to anon, authenticated;

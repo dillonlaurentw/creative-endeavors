@@ -1,7 +1,8 @@
 /* Creative Endeavors · Manage
    The admin side of the site: events (with photos and write-ups), people,
-   who came to what, connections, partners, the words on the public pages,
-   and admins. Everything is saved straight to the site's Supabase database;
+   who came to what, connections, industries and their programs, partners,
+   applications from the website, the Fund's investors, the words on the
+   public pages, and admins. Everything is saved straight to the site's Supabase database;
    its row-level security (supabase/setup.sql) is what keeps it admin-only.
    Text from the database is always written with textContent, never as HTML. */
 (function () {
@@ -11,12 +12,13 @@
   var BUCKET = "ce-photos";
   var me = null;
   var people = [], events = [], personById = {}, eventById = {};
+  var industries = [], industryById = {}, industriesReady = false;
 
   var ROLES = ["host", "speaker", "performer", "artist", "attendee", "volunteer", "partner"];
   var KINDS = ["met", "collaborated", "introduced", "mentor", "friends"];
   var CONTENT = [
-    { key: "home.lede", name: "Homepage headline", hint: "A think tank for creatives." },
-    { key: "home.intro", name: "Homepage text", hint: "Paragraphs, with a blank line between them.", long: true, rows: 9 },
+    { key: "home.headline", name: "Homepage headline", hint: "Building the future of creative industries." },
+    { key: "home.sub", name: "Homepage line under the headline", hint: "We connect founders with the firms and industry professionals shaping creative industries…", long: true },
     { key: "home.epigraph", name: "Quote at the bottom of every page", hint: "“I can either spend my time designing the candle…” — Virgil Abloh", long: true },
     { key: "events.lede", name: "Events page headline", hint: "Events." },
     { key: "events.intro", name: "Events page introduction", hint: "Gatherings, conversations and experiences for people building creative endeavors.", long: true },
@@ -108,6 +110,26 @@
       refreshPickers();
     });
   }
+  // Industries (supabase/setup.sql section 7). Missing table = setup.sql not run yet; the rest still works.
+  function loadIndustries() {
+    return sb.from("ce_industries").select("*").order("sort").order("name").then(function (r) {
+      industriesReady = !r.error;
+      industries = r.error ? [] : r.data; industryById = {};
+      industries.forEach(function (i) { industryById[i.id] = i; });
+    });
+  }
+  function industryName(id) { return id && industryById[id] ? industryById[id].name : ""; }
+  function industrySelect(id, value, emptyText) {
+    return h("select", { id: id }, [h("option", { value: "", text: emptyText || "None", selected: !value })].concat(industries.map(function (i) {
+      return h("option", { value: i.id, text: i.name, selected: i.id === value });
+    })));
+  }
+  function needsSetup() {
+    return h("section", { class: "panel narrow" }, h("h2", { text: "One step first." }),
+      h("p", { class: "hint", text: "This part needs the newest database setup. In Supabase, open SQL Editor, paste in all of supabase/setup.sql and press Run (it never deletes data), then reload this page." }));
+  }
+  function money(n) { return n == null ? "" : new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n); }
+
   function loadEvents() {
     return sb.from("ce_events").select("*").order("starts_at", { ascending: false }).limit(5000).then(function (r) {
       if (r.error) throw r.error;
@@ -184,7 +206,7 @@
   function txt(id, value, attrs) { return h("input", Object.assign({ id: id, type: "text", value: value == null ? "" : value }, attrs || {})); }
   function area(id, value, attrs) { return h("textarea", Object.assign({ id: id, rows: 4 }, attrs || {}), value || ""); }
   function split(left, right) { return h("div", { class: "split" }, h("section", { class: "side-list", "aria-label": "List" }, left), h("section", { class: "panel" }, right)); }
-  var filters = { events: "all", eventsQ: "", peopleQ: "", connQ: "" };
+  var filters = { events: "all", eventsQ: "", peopleQ: "", connQ: "", appKind: "all", appStatus: "open", appQ: "" };
   function searchBox(key, placeholder, rerender) {
     var input = h("input", { type: "search", placeholder: placeholder, value: filters[key], "aria-label": placeholder });
     input.addEventListener("input", function () { filters[key] = input.value; rerender(); });
@@ -211,7 +233,9 @@
         card("#events/new", "Add an upcoming event", "Name, date, place and a photo. Publish it when you’re ready."),
         card("#events/new-past", "Write up a past event", "Tell the story of what happened and add the photos."),
         card("#people/new", "Add people", "One person, or paste a whole list of names at once."),
-        card("#content", "Change the website words", "The homepage headline, text and the quote.")),
+        card("#content", "Change the website words", "The homepage headline, text and the quote."),
+        card("#applications", "Review applications", "Programs, the Fund and firms that want to partner."),
+        card("#industries", "Industries and programs", "What each industry page says, and whether its program is open.")),
       needWriteUp.length ? [h("h3", { text: "Past events that need a write-up or photos" }), h("ul", { class: "ev-list" }, needWriteUp.slice(0, 6).map(function (e) { return evRow(e, !e.story ? "no story yet" : "no photos yet"); }))] : null,
       upcoming.length ? [h("h3", { text: "Coming up" }), h("ul", { class: "ev-list" }, upcoming.slice(0, 6).map(function (e) { return evRow(e, e.published ? "on the website" : "draft"); }))] : null,
       drafts.length && !upcoming.length ? [h("h3", { text: "Drafts" }), h("ul", { class: "ev-list" }, drafts.slice(0, 6).map(function (e) { return evRow(e, "draft"); }))] : null,
@@ -694,25 +718,31 @@
       var rows = r.data, current = rows.find(function (x) { return x.id === id; });
       fill(listEl, rows.length ? rows.map(function (x) {
         return h("li", null, h("a", { class: "row person-row", href: "#partners/" + x.id, "aria-current": x.id === id ? "true" : null }, x.logo_url ? h("img", { class: "avatar logo", src: x.logo_url, alt: "" }) : h("span", { class: "avatar logo", text: x.name[0] }),
-          h("span", { class: "main" }, h("span", { class: "t" }, x.name, x.published ? null : h("span", { class: "badge", text: "Hidden" })), h("span", { class: "s", text: x.url || " " }))));
+          h("span", { class: "main" }, h("span", { class: "t" }, x.name, x.published ? null : h("span", { class: "badge", text: "Hidden" })), h("span", { class: "s", text: [industryName(x.industry_id), x.kind].filter(Boolean).join(" · ") || x.url || " " }))));
       }) : h("li", { class: "empty", text: "No partners yet." }));
-      if (id === "new" || current) add(right, partnerEditor(current || null));
+      var inInd = id && id.indexOf("new-in-") === 0 ? id.slice(7) : null;
+      if (id === "new" || inInd || current) add(right, partnerEditor(current || null, inInd));
       else add(right, h("p", { class: "blank", text: id ? "That partner doesn’t exist any more." : "Pick a partner, or add one." }));
     });
     return split([h("div", { class: "toolbar" }, h("a", { class: "btn", href: "#partners/new", text: "+ New partner" })), listEl], right);
   }
-  function partnerEditor(x) {
+  function partnerEditor(x, presetIndustry) {
     var state = { logo_url: x ? x.logo_url : null };
     var name = txt("pa-name", x && x.name, { required: true, maxlength: 200 });
     var url = h("input", { id: "pa-url", type: "url", value: (x && x.url) || "", placeholder: "https://…" });
     var desc = area("pa-desc", x && x.description, { rows: 3, maxlength: 2000 });
     var sort = h("input", { id: "pa-sort", type: "number", value: x ? x.sort : 0 });
     var shown = h("input", { id: "pa-pub", type: "checkbox", checked: x ? x.published : true });
+    var ind = industrySelect("pa-ind", x ? x.industry_id : presetIndustry, "None (a general partner)");
+    var kind = txt("pa-kind", x && x.kind, { maxlength: 200, placeholder: "e.g. Record label" });
+    var offers = txt("pa-offers", x && x.offers, { maxlength: 500, placeholder: "e.g. A&R and artist access" });
     var logoRow = h("div", { class: "photo-row" });
     var drop = dropzone("Add logo", false, function (f) { uploadMany(f, "partners", function (u) { if (u[0]) { state.logo_url = u[0]; drawLogo(); } }, true); });
     function drawLogo() { fill(logoRow, [state.logo_url ? h("img", { class: "avatar lg logo", src: state.logo_url, alt: "" }) : h("span", { class: "avatar lg logo", text: "Logo" }), drop]); }
     drawLogo();
-    var form = h("form", { class: "fields", novalidate: true }, h("div", { class: "field wide" }, logoRow), fieldWrap("Name", name), fieldWrap("Website", url), fieldWrap("About them", desc, { wide: true }),
+    var form = h("form", { class: "fields", novalidate: true }, h("div", { class: "field wide" }, logoRow), fieldWrap("Name", name), fieldWrap("Website", url),
+      industriesReady ? [fieldWrap("Industry", ind, { help: "Shows them on that industry’s page." }), fieldWrap("What kind of firm", kind), fieldWrap("What they offer founders", offers, { wide: true })] : null,
+      fieldWrap("About them", desc, { wide: true }),
       fieldWrap("Order", sort, { help: "Lower numbers come first." }), h("div", { class: "field" }, h("span", { class: "label", text: " " }), h("label", { class: "check" }, shown, "Show publicly")),
       h("div", { class: "actions" }, h("button", { class: "btn", type: "submit", text: x ? "Save changes" : "Add partner" }), h("span", { class: "spacer" }),
         x ? h("button", { class: "link danger", type: "button", text: "Delete", onclick: function () { if (!confirm("Delete " + x.name + "?")) return; sb.from("ce_partners").delete().eq("id", x.id).then(function (r) { if (r.error) return fail(r.error); say("Deleted.", "ok"); location.hash = "#partners"; }); } }) : null));
@@ -721,6 +751,7 @@
       if (!name.value.trim()) return say("Add a name.", "error");
       if (url.value && !/^https?:\/\//i.test(url.value)) return say("The website needs to start with https://", "error");
       var data = { name: name.value.trim(), url: clean(url.value), description: clean(desc.value), sort: Number(sort.value) || 0, published: shown.checked, logo_url: state.logo_url };
+      if (industriesReady) { data.industry_id = ind.value || null; data.kind = clean(kind.value); data.offers = clean(offers.value); }
       (x ? sb.from("ce_partners").update(data).eq("id", x.id).select().single() : sb.from("ce_partners").insert(data).select().single()).then(function (r) {
         if (r.error) return fail(r.error, "Couldn’t save");
         say("Saved.", "ok"); if (x) render(); else location.hash = "#partners/" + r.data.id;
@@ -728,6 +759,188 @@
     });
     return [h("h2", { text: x ? x.name : "New partner" }), form];
   }
+
+  // Industries and programs ---------------------------------------------------------------------
+
+  var STATUSES = [["open", "Open: taking applications"], ["soon", "Opening soon"], ["closed", "Closed: hidden"]];
+  function industriesTab(id) {
+    if (!industriesReady) return needsSetup();
+    var current = industries.find(function (x) { return x.id === id; });
+    var listEl = h("ul", { class: "list" }, industries.length ? industries.map(function (x) {
+      return h("li", null, h("a", { class: "row", href: "#industries/" + x.id, "aria-current": x.id === id ? "true" : null },
+        h("span", { class: "main" }, h("span", { class: "t" }, x.name, x.published ? null : h("span", { class: "badge", text: "Hidden" })),
+          h("span", { class: "s", text: x.program_status === "open" ? "Program open" : x.program_status === "soon" ? "Program opening soon" : "Program closed" }))));
+    }) : h("li", { class: "empty", text: "No industries yet." }));
+    var right = id === "new" || current ? industryEditor(current || null) : h("p", { class: "blank", text: id ? "That industry doesn’t exist any more." : "Pick an industry, or add one." });
+    return split([h("div", { class: "toolbar" }, h("a", { class: "btn", href: "#industries/new", text: "+ New industry" })), listEl], right);
+  }
+  function industryEditor(x) {
+    var name = txt("in-name", x && x.name, { required: true, maxlength: 100 });
+    var slug = txt("in-slug", x && x.slug, { maxlength: 60, placeholder: "made from the name" });
+    var line = txt("in-line", x && x.line, { maxlength: 500 });
+    var status = h("select", { id: "in-status" }, STATUSES.map(function (s) { return h("option", { value: s[0], text: s[1], selected: (x ? x.program_status : "soon") === s[0] }); }));
+    var about = area("in-about", x && x.program_about, { rows: 3, maxlength: 2000 });
+    var sort = h("input", { id: "in-sort", type: "number", value: x ? x.sort : (industries.length + 1) * 10 });
+    var shown = h("input", { id: "in-pub", type: "checkbox", checked: x ? x.published : true });
+    var form = h("form", { class: "fields", novalidate: true },
+      fieldWrap("Name", name), fieldWrap("Web address", slug, { help: x ? "/industries/industry/?i=" + x.slug + " · changing it breaks old links." : "Letters, numbers and dashes." }),
+      fieldWrap("One line about it", line, { wide: true }),
+      fieldWrap("Program", status), fieldWrap("Order", sort, { help: "Lower numbers come first." }),
+      fieldWrap("About the program", about, { wide: true }),
+      h("div", { class: "field" }, h("label", { class: "check" }, shown, "Show on the website")),
+      h("div", { class: "actions" }, h("button", { class: "btn", type: "submit", text: x ? "Save changes" : "Add industry" }), h("span", { class: "spacer" }),
+        x ? h("a", { class: "btn ghost", href: "/industries/industry/?i=" + encodeURIComponent(x.slug), target: "_blank", rel: "noopener", text: "View page" }) : null,
+        x ? h("button", { class: "link danger", type: "button", text: "Delete", onclick: function () {
+          if (!confirm("Delete " + x.name + "? Its partners stay, with no industry.")) return;
+          sb.from("ce_industries").delete().eq("id", x.id).then(function (r) { if (r.error) return fail(r.error); say("Deleted.", "ok"); loadIndustries().then(function () { location.hash = "#industries"; }); });
+        } }) : null));
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      if (!name.value.trim()) return say("Add a name.", "error");
+      var sl = (slug.value.trim() || name.value).toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
+      if (!sl) return say("Add a web address.", "error");
+      var data = { name: name.value.trim(), slug: sl, line: clean(line.value), program_status: status.value, program_about: clean(about.value), sort: Number(sort.value) || 0, published: shown.checked };
+      (x ? sb.from("ce_industries").update(data).eq("id", x.id).select().single() : sb.from("ce_industries").insert(data).select().single()).then(function (r) {
+        if (r.error) return fail(r.error, /duplicate|unique/i.test(r.error.message) ? "That web address is taken" : "Couldn’t save");
+        say(data.published ? "Saved. It’s live on the website." : "Saved. Tick ‘Show on the website’ to put it live.", "ok");
+        loadIndustries().then(function () { if (x) render(); else location.hash = "#industries/" + r.data.id; });
+      });
+    });
+    var out = [h("h2", { text: x ? x.name : "New industry" }), form];
+    if (x) {
+      var pl = h("ul", { class: "list" }, h("li", { class: "empty", text: "Loading…" }));
+      sb.from("ce_partners").select("id, name, kind, published").eq("industry_id", x.id).order("sort").order("name").then(function (r) {
+        if (r.error) return fail(r.error);
+        fill(pl, r.data.length ? r.data.map(function (p) {
+          return h("li", null, h("a", { class: "row", href: "#partners/" + p.id }, h("span", { class: "main" }, h("span", { class: "t" }, p.name, p.published ? null : h("span", { class: "badge", text: "Hidden" })), h("span", { class: "s", text: p.kind || " " }))));
+        }) : h("li", { class: "empty", text: "No partners in " + x.name + " yet." }));
+      });
+      out.push(h("h3", { text: "Partners in " + x.name }), pl, h("div", { class: "actions" }, h("a", { class: "btn ghost", href: "#partners/new-in-" + x.id, text: "+ Add a partner here" })));
+    }
+    return out;
+  }
+
+  // Applications -------------------------------------------------------------------------------------
+
+  var APP_KINDS = [["all", "All"], ["program", "Programs"], ["fund", "Fund"], ["partner", "Partners"]];
+  var APP_STATUSES = [["new", "New"], ["reviewing", "Reviewing"], ["accepted", "Accepted"], ["declined", "Declined"], ["archived", "Archived"]];
+  var APP_LABEL = { program: "Program", fund: "Fund", partner: "Partner" };
+  function applicationsTab(id) {
+    if (!industriesReady) return needsSetup();
+    var listEl = h("ul", { class: "list" }, h("li", { class: "empty", text: "Loading…" })), right = h("div"), all = [];
+    function draw() {
+      var shown = all.filter(function (a) {
+        if (filters.appKind !== "all" && a.kind !== filters.appKind) return false;
+        if (filters.appStatus === "open" && !(a.status === "new" || a.status === "reviewing")) return false;
+        if (filters.appStatus !== "open" && filters.appStatus !== "all" && a.status !== filters.appStatus) return false;
+        return matches(filters.appQ, [a.name, a.email, a.company || "", a.about, industryName(a.industry_id)]);
+      });
+      fill(listEl, shown.length ? shown.map(function (a) {
+        return h("li", null, h("a", { class: "row", href: "#applications/" + a.id, "aria-current": a.id === id ? "true" : null },
+          h("span", { class: "main" }, h("span", { class: "t" }, a.name + (a.company ? " · " + a.company : ""), a.status === "new" ? h("span", { class: "badge", text: "New" }) : null),
+            h("span", { class: "s", text: [APP_LABEL[a.kind], industryName(a.industry_id), fmtDate(a.created_at)].filter(Boolean).join(" · ") }))));
+      }) : h("li", { class: "empty", text: all.length ? "Nothing matches." : "No applications yet. They arrive here from the Apply page on the website." }));
+    }
+    function chipRow(key, opts, label) {
+      var row = h("div", { class: "chips", role: "group", "aria-label": label }, opts.map(function (c) {
+        return h("button", { class: "chip", type: "button", "aria-pressed": String(filters[key] === c[0]), text: c[1], onclick: function (ev) {
+          filters[key] = c[0]; row.querySelectorAll(".chip").forEach(function (b) { b.setAttribute("aria-pressed", String(b === ev.currentTarget)); }); draw();
+        } });
+      }));
+      return row;
+    }
+    sb.from("ce_applications").select("*").order("created_at", { ascending: false }).limit(2000).then(function (r) {
+      if (r.error) return fail(r.error, "Couldn’t load applications");
+      all = r.data; draw();
+      var current = all.find(function (a) { return a.id === id; });
+      fill(right, current ? applicationView(current) : h("p", { class: "blank", text: id ? "That application doesn’t exist any more." : "Pick an application to read it." }));
+    });
+    return split([h("div", { class: "toolbar" }, searchBox("appQ", "Search applications", draw)),
+      chipRow("appKind", APP_KINDS, "Kind"), chipRow("appStatus", [["open", "To do"]].concat(APP_STATUSES.slice(2)).concat([["all", "All"]]), "Status"), listEl], right);
+  }
+  function applicationView(a) {
+    var status = h("select", { id: "ap-status" }, APP_STATUSES.map(function (s) { return h("option", { value: s[0], text: s[1], selected: a.status === s[0] }); }));
+    var notes = area("ap-notes", a.notes, { rows: 4, maxlength: 5000, placeholder: "Only admins see this." });
+    var form = h("form", { class: "fields", novalidate: true }, fieldWrap("Status", status), h("div"), fieldWrap("Notes", notes, { wide: true }),
+      h("div", { class: "actions" }, h("button", { class: "btn", type: "submit", text: "Save" }), h("span", { class: "spacer" }),
+        h("button", { class: "link danger", type: "button", text: "Delete", onclick: function () {
+          if (!confirm("Delete this application from " + a.name + "?")) return;
+          sb.from("ce_applications").delete().eq("id", a.id).then(function (r) { if (r.error) return fail(r.error); say("Deleted.", "ok"); location.hash = "#applications"; });
+        } })));
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      sb.from("ce_applications").update({ status: status.value, notes: clean(notes.value) }).eq("id", a.id).then(function (r) { if (r.error) return fail(r.error); say("Saved.", "ok"); render(); });
+    });
+    // Opening a new one marks it as being reviewed.
+    if (a.status === "new") sb.from("ce_applications").update({ status: "reviewing" }).eq("id", a.id).then(function (r) { if (!r.error) status.value = "reviewing"; });
+    function fact(label, value) { return value ? h("div", { class: "fact" }, h("span", { class: "fact-l", text: label }), value) : null; }
+    var mail = h("a", { href: "mailto:" + a.email + "?subject=" + encodeURIComponent("Your Creative Endeavors application"), text: a.email });
+    var site = a.website ? h("a", { href: a.website, target: "_blank", rel: "noopener", text: a.website.replace(/^https?:\/\//, "") }) : null;
+    return [h("h2", { text: a.name }), h("p", { class: "hint", text: APP_LABEL[a.kind] + " application · " + fmtDate(a.created_at, true) }),
+      h("div", { class: "facts" }, fact("Email", mail), fact(a.kind === "partner" ? "Firm" : "Company", a.company ? h("span", { text: a.company }) : null), fact("Website", site),
+        fact("Industry", a.industry_id ? h("span", { text: industryName(a.industry_id) }) : null)),
+      h("h3", { text: a.kind === "partner" ? "How they’d like to work with founders" : "What they’re building" }), h("p", { class: "prose", text: a.about }), form];
+  }
+
+  // The Fund's investors -------------------------------------------------------------------------------
+
+  var INV_STATUSES = [["prospect", "Prospect"], ["in_talks", "In talks"], ["committed", "Committed"], ["funded", "Funded"], ["passed", "Passed"]];
+  function fundTab(id) {
+    if (!industriesReady) return needsSetup();
+    var listEl = h("ul", { class: "list" }, h("li", { class: "empty", text: "Loading…" })), right = h("div"), stats = h("div", { class: "stats" });
+    function stat(n, l) { return h("div", { class: "stat" }, h("div", { class: "n", text: String(n) }), h("div", { class: "l", text: l })); }
+    sb.from("ce_fund_investors").select("*").order("name").then(function (r) {
+      if (r.error) return fail(r.error, "Couldn’t load investors");
+      var all = r.data, current = all.find(function (x) { return x.id === id; });
+      var sum = function (st) { return all.filter(function (x) { return st.indexOf(x.status) !== -1; }).reduce(function (t, x) { return t + Number(x.commitment || 0); }, 0); };
+      var inds = {}; all.forEach(function (x) { if (x.industry_id && x.status !== "passed") inds[x.industry_id] = 1; });
+      fill(stats, [stat(money(sum(["committed", "funded"])), "committed"), stat(money(sum(["funded"])), "funded"),
+        stat(all.filter(function (x) { return x.status !== "passed"; }).length, "investors"), stat(Object.keys(inds).length, "industries they come from")]);
+      fill(listEl, all.length ? all.map(function (x) {
+        var st = (INV_STATUSES.find(function (s) { return s[0] === x.status; }) || ["", ""])[1];
+        return h("li", null, h("a", { class: "row", href: "#fund/" + x.id, "aria-current": x.id === id ? "true" : null },
+          h("span", { class: "main" }, h("span", { class: "t", text: x.name + (x.firm ? " · " + x.firm : "") }),
+            h("span", { class: "s", text: [st, industryName(x.industry_id), x.commitment != null ? money(x.commitment) : ""].filter(Boolean).join(" · ") }))));
+      }) : h("li", { class: "empty", text: "No investors yet." }));
+      fill(right, id === "new" || current ? investorEditor(current || null) : h("p", { class: "blank", text: id ? "That investor doesn’t exist any more." : "Pick an investor, or add one." }));
+    });
+    var appsLink = h("a", { class: "btn ghost", href: "#applications", text: "Fund applications", onclick: function () { filters.appKind = "fund"; } });
+    return [h("section", { class: "panel narrow", style: "margin-bottom:32px" }, h("h2", { text: "The Fund" }),
+      h("p", { class: "hint", text: "The Fund’s investors. Every investor should come from one of the industries: say how under ‘Their background’. Only admins see this." }), stats),
+      split([h("div", { class: "toolbar" }, h("a", { class: "btn", href: "#fund/new", text: "+ New investor" }), appsLink), listEl], right)];
+  }
+  function investorEditor(x) {
+    var name = txt("iv-name", x && x.name, { required: true, maxlength: 200 });
+    var email = h("input", { id: "iv-email", type: "email", value: (x && x.email) || "", maxlength: 320 });
+    var firm = txt("iv-firm", x && x.firm, { maxlength: 200 });
+    var ind = industrySelect("iv-ind", x && x.industry_id, "Choose their industry");
+    var bg = area("iv-bg", x && x.background, { rows: 3, maxlength: 2000, placeholder: "e.g. 15 years at a major label, now runs a music studio." });
+    var amount = h("input", { id: "iv-amt", type: "number", min: "0", step: "1000", value: x && x.commitment != null ? x.commitment : "" });
+    var status = h("select", { id: "iv-status" }, INV_STATUSES.map(function (s) { return h("option", { value: s[0], text: s[1], selected: (x ? x.status : "prospect") === s[0] }); }));
+    var notes = area("iv-notes", x && x.notes, { rows: 4, maxlength: 5000 });
+    var form = h("form", { class: "fields", novalidate: true },
+      fieldWrap("Name", name), fieldWrap("Email", email), fieldWrap("Firm", firm), fieldWrap("Industry", ind),
+      fieldWrap("Their background", bg, { wide: true, help: "How they’re part of the industry." }),
+      fieldWrap("Commitment (USD)", amount), fieldWrap("Status", status), fieldWrap("Notes", notes, { wide: true }),
+      h("div", { class: "actions" }, h("button", { class: "btn", type: "submit", text: x ? "Save changes" : "Add investor" }), h("span", { class: "spacer" }),
+        x ? h("button", { class: "link danger", type: "button", text: "Delete", onclick: function () {
+          if (!confirm("Delete " + x.name + "?")) return;
+          sb.from("ce_fund_investors").delete().eq("id", x.id).then(function (r) { if (r.error) return fail(r.error); say("Deleted.", "ok"); location.hash = "#fund"; });
+        } }) : null));
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      if (!name.value.trim()) return say("Add a name.", "error");
+      var amt = amount.value === "" ? null : Number(amount.value);
+      if (amt != null && (isNaN(amt) || amt < 0)) return say("The commitment needs to be a number.", "error");
+      var data = { name: name.value.trim(), email: clean(email.value), firm: clean(firm.value), industry_id: ind.value || null, background: clean(bg.value), commitment: amt, status: status.value, notes: clean(notes.value) };
+      (x ? sb.from("ce_fund_investors").update(data).eq("id", x.id).select().single() : sb.from("ce_fund_investors").insert(data).select().single()).then(function (r) {
+        if (r.error) return fail(r.error, "Couldn’t save");
+        say("Saved.", "ok"); if (x) render(); else location.hash = "#fund/" + r.data.id;
+      });
+    });
+    return [h("h2", { text: x ? x.name : "New investor" }), form];
+  }
+
 
   // Website words -------------------------------------------------------------------------------
 
@@ -1127,7 +1340,7 @@
 
   // Routing -----------------------------------------------------------------------------------------
 
-  var TABS = { start: startTab, assistant: assistantTab, events: eventsTab, people: peopleTab, connections: connectionsTab, partners: partnersTab, content: contentTab, admins: adminsTab };
+  var TABS = { start: startTab, assistant: assistantTab, events: eventsTab, people: peopleTab, connections: connectionsTab, partners: partnersTab, industries: industriesTab, applications: applicationsTab, fund: fundTab, content: contentTab, admins: adminsTab };
   var lastTab = null;
   function render() {
     var parts = (location.hash.replace(/^#/, "") || "start").split("/");
@@ -1162,7 +1375,7 @@
     sb.rpc("ce_is_admin").then(function (r) {
       if (r.error) { started = false; return gate("Almost ready.", "The admin area isn’t set up in the database yet. Run supabase/setup.sql in Supabase (see the README).", false); }
       if (!r.data) { started = false; return gate("Admins only.", "You’re signed in as " + (me.email || "someone") + ", which isn’t on the admin list. Ask an admin to add your email in /manage/ → Admins.", false); }
-      return Promise.all([loadPeople(), loadEvents()]).then(function () { $("gate").hidden = true; $("app").hidden = false; render(); });
+      return Promise.all([loadPeople(), loadEvents(), loadIndustries()]).then(function () { $("gate").hidden = true; $("app").hidden = false; render(); });
     }).catch(function (err) { started = false; fail(err); gate("Manage.", "Something went wrong. Please refresh the page.", false); });
   }
   // The sign-in form has four modes. Admins create their own account here with

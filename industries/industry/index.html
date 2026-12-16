@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=1">
+<link rel="stylesheet" href="/assets/site.css?v=2">
 </head>
 <body>
 <main>
@@ -33,7 +33,7 @@
   <section class="wrap" style="padding-top:0">
     <h2>Partners</h2>
     <div class="grid" id="partners"></div>
-    <div class="actions"><a class="btn" id="partner-cta" href="mailto:hello@creativeendeavors.xyz">Partner with us</a></div>
+    <div class="actions"><a class="btn" id="partner-cta" href="/apply/?for=partner">Partner with us</a></div>
   </section>
   <section class="band">
     <div class="wrap two">
@@ -43,18 +43,24 @@
     </div>
   </section>
 </main>
-<script src="/assets/platform.js?v=1"></script>
+<script src="/assets/ce.js?v=2"></script>
+<script src="/assets/platform.js?v=2"></script>
 <script>
-(function () {
+CEP.ready.then(function (all) {
   var slug = new URLSearchParams(location.search).get("i");
-  var i = CEP.industry(slug) || CEP.data[0];
+  var i = CEP.industry(slug) || all[0];
+  if (!i) return;
   document.title = i.name + " \u00b7 Creative Endeavors";
   document.getElementById("name").textContent = i.name;
   document.getElementById("line").textContent = i.line;
-  document.getElementById("program").appendChild(CEP.programCard(i));
-  var p = document.getElementById("partners"); i.partners.forEach(function (x) { p.appendChild(CEP.partnerCard(x)); });
-  document.getElementById("partner-cta").href = "mailto:" + CEP.email + "?subject=" + encodeURIComponent("Partner: " + i.name);
-})();
+  var prog = document.getElementById("program");
+  if (i.program.status === "closed") prog.replaceWith(CEP.el("p", "muted", "No program open in " + i.name + " right now."));
+  else prog.appendChild(CEP.programCard(i));
+  var p = document.getElementById("partners");
+  if (i.partners.length) i.partners.forEach(function (x) { p.appendChild(CEP.partnerCard(x)); });
+  else p.replaceWith(CEP.el("p", "muted", "Partners in " + i.name + " are announced soon."));
+  document.getElementById("partner-cta").href = CEP.applyUrl("partner", i.slug);
+});
 </script>
 </body>
 </html>

@@ -115,3 +115,20 @@ footer.foot .epigraph { max-width: 40rem; margin: 0 0 8px; font-style: italic; }
 footer.foot p { margin: 0; }
 .two { display: grid; gap: 40px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); align-items: start; }
 #program { grid-template-columns: minmax(0, 44rem); }
+
+/* Apply form */
+.pill { display: inline-block; font-size: 15px; padding: 8px 16px; min-height: 40px; border: 1px solid var(--fg); border-radius: 999px; }
+.pill[aria-current="true"] { background: var(--fg); color: var(--bg); }
+.form { max-width: 44rem; display: grid; gap: 20px; }
+.pair { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+.f { display: grid; gap: 8px; }
+.f span { font-size: 15px; }
+.f em { font-style: normal; color: var(--muted); }
+.f input, .f select, .f textarea { font: inherit; font-size: 16px; color: var(--fg); background: var(--bg); border: 1px solid var(--fg); border-radius: 0; padding: 12px 14px; min-height: 48px; width: 100%; }
+.f textarea { resize: vertical; }
+.f input:focus-visible, .f select:focus-visible, .f textarea:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.btn.solid[disabled] { opacity: .5; cursor: default; }
+button.btn { font: inherit; font-weight: 500; cursor: pointer; }
+.msg { margin: 0; min-height: 1.5em; color: var(--muted); }
+.msg.bad { color: #b3261e; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }

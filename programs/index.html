@@ -17,22 +17,26 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=1">
+<link rel="stylesheet" href="/assets/site.css?v=2">
 </head>
 <body>
 <main>
   <section class="hero wrap">
     <p class="kicker">Programs</p>
     <h1>Work with the companies that shape your industry.</h1>
-    <p class="sub">Founders work directly with leading studios, labels, brands and platforms in their industry. Each program is tailored to one company. No Fund application needed.</p>
+    <p class="sub">Founders work directly with the leading firms and industry professionals in their space. Each program is tailored to one company. No Fund application needed.</p>
   </section>
   <section class="wrap" style="padding-top:0">
     <div class="grid" id="all"></div>
   </section>
 </main>
-<script src="/assets/platform.js?v=1"></script>
+<script src="/assets/ce.js?v=2"></script>
+<script src="/assets/platform.js?v=2"></script>
 <script>
-(function () { var all = document.getElementById("all"); CEP.data.forEach(function (i) { all.appendChild(CEP.programCard(i, true)); }); })();
+CEP.ready.then(function (all) {
+  var box = document.getElementById("all");
+  all.filter(function (i) { return i.program.status !== "closed"; }).forEach(function (i) { box.appendChild(CEP.programCard(i, true)); });
+});
 </script>
 </body>
 </html>

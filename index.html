@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
-<meta name="description" content="Creative Endeavors pairs founders with the studios, labels, brands and platforms they build for, and invests in the ones building what's next in creative industries.">
+<meta name="description" content="We connect founders with the firms and industry professionals shaping creative industries, and invest in the ones building what's next.">
 <meta property="og:title" content="Creative Endeavors">
-<meta property="og:description" content="Creative Endeavors pairs founders with the studios, labels, brands and platforms they build for, and invests in the ones building what's next in creative industries.">
+<meta property="og:description" content="We connect founders with the firms and industry professionals shaping creative industries, and invest in the ones building what's next.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Creative Endeavors">
 <meta property="og:url" content="https://creativeendeavors.xyz/">
@@ -17,13 +17,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=1">
+<link rel="stylesheet" href="/assets/site.css?v=2">
 </head>
 <body>
 <main>
   <section class="hero wrap">
-    <h1>Building the future of creative industries.</h1>
-    <p class="sub">We pair founders with the studios, labels, brands and platforms they’re building for, and invest in the ones building what’s next.</p>
+    <h1 data-content="home.headline">Building the future of creative industries.</h1>
+    <p class="sub" data-content="home.sub">We connect founders with the firms and industry professionals shaping creative industries, and invest in the ones building what’s next.</p>
   </section>
   <div class="wrap"><ul class="index" id="index"></ul></div>
 
@@ -31,7 +31,7 @@
     <div class="offers">
       <div class="offer">
         <h2>Programs</h2>
-        <p>Founders work directly with leading companies in their industry. Each program is tailored to one company.</p>
+        <p>Founders work directly with the leading firms and professionals in their industry. Each program is tailored to one company.</p>
         <div class="actions"><a class="btn" href="/programs/">See programs</a></div>
       </div>
       <div class="offer">
@@ -49,11 +49,13 @@
       <h2>Work with the founders building for your industry.</h2>
     </div>
     <div>
-      <div class="actions" style="margin-top:0"><a class="btn solid" href="mailto:hello@creativeendeavors.xyz?subject=Partnering">Become a partner</a><a class="btn" href="/events/">See events</a></div>
+      <div class="actions" style="margin-top:0"><a class="btn solid" href="/apply/?for=partner">Become a partner</a><a class="btn" href="/events/">See events</a></div>
     </div>
   </section>
 </main>
-<script src="/assets/platform.js?v=1"></script>
-<script>CEP.renderIndex(document.getElementById("index"));</script>
+<script src="/assets/ce.js?v=2"></script>
+<script src="/assets/platform.js?v=2"></script>
+<script>CE.applyContent && CE.applyContent();
+CEP.ready.then(function () { CEP.renderIndex(document.getElementById("index")); });</script>
 </body>
 </html>

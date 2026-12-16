@@ -1,41 +1,50 @@
-/* Creative Endeavors platform: industries, their programs and brand partners, and the shared header and footer.
-   Every page loads this file. To change an industry, program or partner, edit PLATFORM below.
-   SAMPLE = true shows a grey line at the top of each page saying the programs and partners are examples;
-   set it to false once the real ones are in. */
+/* Creative Endeavors platform: industries, their programs and partners, and the shared header and footer.
+   Every platform page loads /assets/ce.js and then this file, and draws itself once CEP.ready resolves.
+
+   Industries and their partners come from the database (/manage/ → Industries and Partners).
+   Until the database has industries (before supabase/setup.sql section 7 has been run), the pages
+   show the EXAMPLES below instead, with a grey line at the top saying they're examples. */
 (function () {
-  var SAMPLE = true;
-
-  // Programs are one-on-one, for founders building for an industry, alongside the companies in it
-  // (the studios, labels, brands and platforms they're building for). Programs and the Fund are separate.
-  var PLATFORM = [
-    { slug: "film-television", name: "Film & Television",
-      line: "Founders building for how film and TV get made and watched.",
-      program: { status: "open", about: "Work directly with the studios, networks and platforms in this industry. Tailored to your company." },
-      partners: [ { kind: "Film studio", gives: "Production insight and pilots" }, { kind: "Streaming platform", gives: "Product and distribution insight" }, { kind: "Post-production house", gives: "Workflow access and testing" } ] },
-    { slug: "music", name: "Music",
-      line: "Founders building for how music gets made, released and heard.",
-      program: { status: "open", about: "Work directly with the labels, artists and platforms in this industry. Tailored to your company." },
-      partners: [ { kind: "Record label", gives: "A&R and artist access" }, { kind: "Streaming service", gives: "Product insight" }, { kind: "Live music company", gives: "Pilots at live shows" } ] },
-    { slug: "gaming", name: "Gaming",
-      line: "Founders building for how games get made and played.",
-      program: { status: "soon", about: "Work directly with the studios, publishers and players in this industry. Tailored to your company." },
-      partners: [ { kind: "Game publisher", gives: "Publishing insight and playtesting" }, { kind: "Game studio", gives: "Pilots with working teams" } ] },
-    { slug: "ui-ux", name: "UI/UX & Product",
-      line: "Founders building the products and interfaces people use every day.",
-      program: { status: "open", about: "Work directly with the brands and product teams in this industry. Tailored to your company." },
-      partners: [ { kind: "Consumer brand", gives: "Real products to build for" }, { kind: "Design agency", gives: "Design leadership" } ] },
-    { slug: "fashion", name: "Fashion",
-      line: "Founders building for how fashion gets designed, made and sold.",
-      program: { status: "soon", about: "Work directly with the houses, brands and retailers in this industry. Tailored to your company." },
-      partners: [ { kind: "Fashion house", gives: "Studio access and pilots" }, { kind: "Retailer", gives: "Pilots in stores and online" } ] },
-    { slug: "immersive", name: "Immersive & XR",
-      line: "Founders building for experiences people step into: XR, spatial and live.",
-      program: { status: "soon", about: "Work directly with the venues, agencies and audiences in this industry. Tailored to your company." },
-      partners: [ { kind: "Experiential agency", gives: "Live pilots" }, { kind: "Museum or venue", gives: "Space to test with real audiences" } ] }
-  ];
-
   var EMAIL = "hello@creativeendeavors.xyz";
   var SECTIONS = [["/industries/", "Industries"], ["/programs/", "Programs"], ["/fund/", "Fund"], ["/events/", "Events"], ["/sign-in/", "Sign in"]];
+
+  function ex(slug, name, line, status, field, partners) {
+    return { slug: slug, name: name, line: line,
+      program: { status: status, about: "Work directly with leading firms and professionals in " + field + ". Tailored to your company." },
+      partners: partners.map(function (p) { return { name: null, kind: p[0], offers: p[1] }; }) };
+  }
+  var EXAMPLES = [
+    ex("film-television", "Film & Television", "Founders building for how film and TV get made and watched.", "open", "film and television",
+      [["Film studio", "Production insight and pilots"], ["Streaming platform", "Product and distribution insight"], ["Post-production house", "Workflow access and testing"]]),
+    ex("music", "Music", "Founders building for how music gets made, released and heard.", "open", "music",
+      [["Record label", "A&R and artist access"], ["Streaming service", "Product insight"], ["Live music company", "Pilots at live shows"]]),
+    ex("gaming", "Gaming", "Founders building for how games get made and played.", "soon", "gaming",
+      [["Game publisher", "Publishing insight and playtesting"], ["Game studio", "Pilots with working teams"]]),
+    ex("ui-ux", "UI/UX & Product", "Founders building the products and interfaces people use every day.", "open", "product and design",
+      [["Consumer brand", "Real products to build for"], ["Design agency", "Design leadership"]]),
+    ex("fashion", "Fashion", "Founders building for how fashion gets designed, made and sold.", "soon", "fashion",
+      [["Fashion house", "Studio access and pilots"], ["Retailer", "Pilots in stores and online"]]),
+    ex("immersive", "Immersive & XR", "Founders building for experiences people step into: XR, spatial and live.", "soon", "immersive and XR",
+      [["Experiential agency", "Live pilots"], ["Museum or venue", "Space to test with real audiences"]])
+  ];
+
+  var data = [];
+
+  // Published industries and their published partners, from the database; null if there are none yet.
+  function load() {
+    if (!window.CE) return Promise.resolve(null);
+    return Promise.all([
+      CE.get("ce_industries?select=id,slug,name,line,program_status,program_about&published=is.true&order=sort,name"),
+      CE.get("ce_partners?select=name,kind,offers,industry_id&published=is.true&industry_id=not.is.null&order=sort,name")
+    ]).then(function (r) {
+      if (!r[0].length) return null;
+      return r[0].map(function (i) {
+        return { slug: i.slug, name: i.name, line: i.line || "",
+          program: { status: i.program_status, about: i.program_about || "" },
+          partners: r[1].filter(function (p) { return p.industry_id === i.id; }) };
+      });
+    }).catch(function () { return null; });
+  }
 
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
 
@@ -52,10 +61,10 @@
     });
     wrap.append(name, nav, dot); top.appendChild(wrap);
     document.body.prepend(top);
-    if (SAMPLE) {
-      var p = el("div", "preview"), w = el("div", "wrap", "Preview: the programs and partners shown are examples, not announced yet.");
-      p.appendChild(w); document.body.prepend(p);
-    }
+  }
+  function sampleNote() {
+    var p = el("div", "preview"), w = el("div", "wrap", "Preview: the programs and partners shown are examples, not announced yet.");
+    p.appendChild(w); document.body.prepend(p);
   }
 
   function footer() {
@@ -66,38 +75,52 @@
     w.appendChild(c); f.appendChild(w); document.body.appendChild(f);
   }
 
-  function industry(slug) { return PLATFORM.filter(function (i) { return i.slug === slug; })[0]; }
+  function industry(slug) { return data.filter(function (i) { return i.slug === slug; })[0]; }
+  function programText(s) { return s === "open" ? "program open" : s === "soon" ? "program opening soon" : ""; }
 
   // The big list of industries, used on the homepage and /industries/.
   function renderIndex(ul) {
-    PLATFORM.forEach(function (i) {
-      var li = el("li"), a = el("a"); a.href = "/industries/industry/?i=" + i.slug;
-      a.append(el("span", "big", i.name),
-        el("span", "meta", i.partners.length + " partners · " + (i.program.status === "open" ? "program open" : "program opening soon")));
+    ul.replaceChildren();
+    data.forEach(function (i) {
+      var li = el("li"), a = el("a"); a.href = "/industries/industry/?i=" + encodeURIComponent(i.slug);
+      var n = i.partners.length;
+      var meta = [n ? n + (n === 1 ? " partner" : " partners") : "", programText(i.program.status)].filter(Boolean).join(" · ");
+      a.append(el("span", "big", i.name), el("span", "meta", meta));
       li.appendChild(a); ul.appendChild(li);
     });
   }
 
+  function applyUrl(kind, slug) { return "/apply/?for=" + kind + (slug ? "&i=" + encodeURIComponent(slug) : ""); }
+
+  // A program card. withName: on /programs/, where each card links to its industry.
   function programCard(i, withName) {
     var c = i.program, d = el("article", "cohort");
     d.appendChild(el("span", "status" + (c.status === "open" ? " open" : ""), c.status === "open" ? "Applications open" : "Opening soon"));
     d.appendChild(el("h3", "", i.name + (withName ? "" : " program")));
-    d.appendChild(el("p", "", c.about));
-    d.appendChild(el("p", "facts", "Apply anytime"));
-    var go = el("a", "go", c.status === "open" ? "Apply" : "Get notified");
-    go.href = withName ? "/industries/industry/?i=" + i.slug : "mailto:" + EMAIL + "?subject=" + encodeURIComponent((c.status === "open" ? "Apply: " : "Notify me: ") + i.name + " program");
-    if (withName) go.textContent = "See " + i.name;
+    if (c.about) d.appendChild(el("p", "", c.about));
+    var go;
+    if (withName) { go = el("a", "go", "See " + i.name); go.href = "/industries/industry/?i=" + encodeURIComponent(i.slug); }
+    else if (c.status === "open") { go = el("a", "go", "Apply"); go.href = applyUrl("program", i.slug); }
+    else { go = el("a", "go", "Get notified"); go.href = "mailto:" + EMAIL + "?subject=" + encodeURIComponent("Notify me: " + i.name + " program"); }
     d.appendChild(go);
     return d;
   }
 
   function partnerCard(p) {
     var d = el("article", "partner");
-    d.appendChild(el("h3", "", p.kind));
-    d.appendChild(el("p", "muted", p.gives));
+    d.appendChild(el("h3", "", p.name || p.kind));
+    if (p.name && p.kind) d.appendChild(el("p", "tag", p.kind));
+    if (p.offers) d.appendChild(el("p", "muted", p.offers));
     return d;
   }
 
-  window.CEP = { data: PLATFORM, email: EMAIL, industry: industry, renderIndex: renderIndex, programCard: programCard, partnerCard: partnerCard, el: el };
   header(); footer();
+  var ready = load().then(function (rows) {
+    data = rows || EXAMPLES;
+    if (!rows) sampleNote();
+    return data;
+  });
+
+  window.CEP = { ready: ready, email: EMAIL, industry: industry, renderIndex: renderIndex, programCard: programCard,
+    partnerCard: partnerCard, applyUrl: applyUrl, el: el, all: function () { return data; } };
 })();
