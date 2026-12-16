@@ -697,7 +697,7 @@ select v.* from (values
   ('music', 'Music', 'Founders building for how music gets made, released and heard.', 'open', 'Work directly with leading firms and professionals in music.', 20, true),
   ('gaming', 'Gaming', 'Founders building for how games get made and played.', 'soon', 'Work directly with leading firms and professionals in gaming.', 30, true),
   ('advertising-marketing', 'Advertising & Marketing', 'Founders building for how brands make, place and measure their work.', 'soon', 'Work directly with leading firms and professionals in advertising and marketing.', 45, true),
-  ('fashion', 'Fashion', 'Founders building for how fashion gets designed, made and sold.', 'soon', 'Work directly with leading firms and professionals in fashion.', 50, true)
+  ('fashion', 'Fashion', 'Founders building for how fashion gets designed, made and sold.', 'soon', 'Work directly with leading firms and professionals in fashion.', 25, true)
 ) as v(slug, name, line, program_status, program_about, sort, published)
 where not exists (select 1 from public.ce_industries);
 
