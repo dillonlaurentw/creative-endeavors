@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
-<meta name="description" content="Creative Endeavors is an independent organization founded on the belief that creativity is fundamental to shaping the future of business, technology, and culture.">
+<meta name="description" content="Cohorts, brand partners and a fund for people building in creative technology, organized by industry: film and television, music, gaming, UI/UX, fashion and immersive.">
 <meta property="og:title" content="Creative Endeavors">
-<meta property="og:description" content="Creative Endeavors is an independent organization founded on the belief that creativity is fundamental to shaping the future of business, technology, and culture.">
+<meta property="og:description" content="Cohorts, brand partners and a fund for people building in creative technology, organized by industry: film and television, music, gaming, UI/UX, fashion and immersive.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Creative Endeavors">
 <meta property="og:url" content="https://creativeendeavors.xyz/">
@@ -17,193 +17,50 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&display=swap">
-<style>
-/* Layout: a white page. Name top-left, email top-right, what this is in the middle, the quote and copyright at the foot. */
-:root {
-  --bg: #ffffff;
-  --fg: #111111;
-  --muted: #6e6e6e;
-  --sans: "Instrument Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  color-scheme: light;
-}
-
-* { box-sizing: border-box; }
-html, body { height: 100%; }
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--fg);
-  font-family: var(--sans);
-  font-size: 15px;
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
-}
-.page {
-  min-height: 100%;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  padding-block: 32px;
-  padding-left: max(32px, env(safe-area-inset-left, 0px));
-  padding-right: max(32px, env(safe-area-inset-right, 0px));
-}
-.name {
-  margin: 0;
-  font-weight: 500;
-  font-size: 15px;
-}
-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
-}
-/* Email and dot on the right. The dot shows the site's sections. */
-.nav { position: relative; display: flex; flex-direction: column; align-items: flex-end; }
-.nav-row { display: flex; align-items: center; gap: 16px; min-height: 1.5em; white-space: nowrap; }
-.dot {
-  margin: -8px; padding: 8px; border: 0; background: none; cursor: pointer; line-height: 0;
-}
-.dot span {
-  display: block; width: 10px; height: 10px; border-radius: 50%;
-  border: 1px solid var(--fg); background: var(--fg); transition: background 0.15s ease, opacity 0.15s ease;
-}
-.dot[aria-expanded="true"] span { background: transparent; }
-.dot:hover span { opacity: 0.6; }
-.dot:focus-visible { outline: 1px solid var(--fg); outline-offset: -2px; border-radius: 50%; }
-/* Computer: the list floats under the email, lined up with its right edge. */
-.menu {
-  position: absolute; top: 100%; right: 26px; z-index: 1;
-  display: flex; flex-direction: column; align-items: flex-end; gap: 4px;
-  margin-top: 8px; background: var(--bg); white-space: nowrap;
-  animation: menu-in 0.2s ease;
-}
-.menu[hidden] { display: none; }
-.menu .menu-email { display: none; }
-@keyframes menu-in { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .menu { animation: none; } }
-a {
-  color: var(--fg);
-  text-decoration: none;
-  transition: color 0.15s ease;
-}
-a:hover, a:focus-visible { color: var(--muted); }
-a:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
-main {
-  align-self: center;
-  justify-self: center;
-  width: 100%;
-  max-width: 34rem;
-  padding-block: 96px;
-}
-.lede {
-  margin: 0;
-  font-family: inherit;
-  font-size: 22px;
-  font-weight: 500;
-  line-height: 1.35;
-  letter-spacing: -0.01em;
-  text-wrap: balance;
-}
-.intro {
-  margin: 16px 0 0;
-  text-wrap: pretty;
-}
-footer {
-  color: var(--muted);
-  font-size: 13px;
-}
-footer p { margin: 0; }
-footer .epigraph {
-  max-width: 34rem;
-  margin-bottom: 8px;
-  font-style: italic;
-  text-wrap: pretty;
-}
-/* Larger screens get larger middle text; the column grows with it to keep lines about 65-70 characters. */
-@media (min-width: 768px) {
-  main { max-width: 32rem; }
-  .lede { font-size: 24px; }
-  .intro { font-size: 16px; line-height: 1.55; }
-}
-@media (min-width: 1024px) {
-  main { max-width: 34rem; }
-  .lede { font-size: 28px; letter-spacing: -0.015em; }
-  .intro { margin-top: 18px; font-size: 17px; }
-  .intros > .intro:first-child { margin-top: 24px; }
-  /* Header and footer step up too, staying a notch below the middle text. */
-  .page {
-    padding-block: 40px;
-    padding-left: max(48px, env(safe-area-inset-left, 0px));
-    padding-right: max(48px, env(safe-area-inset-right, 0px));
-  }
-  body, .name { font-size: 16px; }
-  footer { font-size: 14px; }
-  footer .epigraph { max-width: 40rem; }
-}
-@media (max-width: 639px) {
-  .nav-email { display: none; }
-  .menu { position: static; margin-top: 16px; gap: 6px; }
-  .menu .menu-email { display: block; margin-top: 24px; color: var(--muted); }
-}
-@media (max-width: 480px) {
-  .page {
-    padding-block: 24px;
-    padding-left: max(20px, env(safe-area-inset-left, 0px));
-    padding-right: max(20px, env(safe-area-inset-right, 0px));
-  }
-  main { padding-block: 64px; }
-  .lede { font-size: 20px; }
-}
-</style>
+<link rel="stylesheet" href="/assets/site.css?v=1">
 </head>
 <body>
-<div class="page">
-  <header>
-    <p class="name">Creative Endeavors</p>
-    <div class="nav">
-      <div class="nav-row">
-        <a class="nav-email" href="mailto:hello@creativeendeavors.xyz">hello@creativeendeavors.xyz</a>
-        <button class="dot" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><span></span></button>
+<main>
+  <section class="hero wrap">
+    <h1>Where creative technology gets built.</h1>
+    <p class="sub">Cohorts, brand partners and a fund, organized by industry. Pick yours.</p>
+  </section>
+  <div class="wrap"><ul class="index" id="index"></ul></div>
+
+  <section class="wrap">
+    <h2>How it works</h2>
+    <div class="steps">
+      <div><h3>Pick an industry</h3><p>Film and TV, music, gaming, product design, fashion, immersive. Each one has its own cohorts and its own partners.</p></div>
+      <div><h3>Join a cohort</h3><p>A small group, a set number of weeks, real work. The companies in that industry give briefs, notes, tools and access.</p></div>
+      <div><h3>Get backed</h3><p>The strongest projects can go to the Creative Endeavors Fund, with the partners still in the room.</p></div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap two">
+      <div>
+        <p class="kicker muted">The Fund</p>
+        <h2>Capital for people building in creative technology.</h2>
       </div>
-      <nav class="menu" id="menu" aria-label="Sections" hidden>
-        <a href="/events/">Events</a>
-        <a href="/introductions/">Introductions</a>
-        <a href="/partners/">Partners</a>
-        <a href="/sign-in/">Sign in</a>
-        <a class="menu-email" href="mailto:hello@creativeendeavors.xyz">hello@creativeendeavors.xyz</a>
-      </nav>
+      <div>
+        <p class="sub" style="margin-top:0">For founders and makers building tools, studios and products across our industries. Cohort members get a first look, and anyone building in the space can apply.</p>
+        <div class="actions"><a class="btn" href="/fund/">About the Fund</a></div>
+      </div>
     </div>
-  </header>
-  <main>
-    <h1 class="lede" data-content="home.lede">A think tank for creatives.</h1>
-    <div class="intros" data-content="home.intro" data-content-paragraphs="intro">
-    <p class="intro">Creative Endeavors is an independent organization founded on the belief that creativity is fundamental to shaping the future of business, technology, and culture.</p>
-    <p class="intro">We bring together individuals who challenge convention, pursue original ideas, and see entrepreneurship as a form of creative expression.</p>
-    <p class="intro">Through community, curated experiences, and entrepreneurial initiatives, Creative Endeavors creates opportunities for people, ideas, and resources to come together.</p>
-    <p class="intro">Our purpose is to support the next generation of creative entrepreneurs and the endeavors they pursue.</p>
+  </section>
+
+  <section class="wrap two">
+    <div>
+      <p class="kicker">For companies</p>
+      <h2>Build with the people building your industry.</h2>
     </div>
-  </main>
-  <footer>
-    <p class="epigraph" data-content="home.epigraph">&ldquo;I can either spend my time designing the candle or I can spend my time designing the room that it sits in.&rdquo; &mdash;&nbsp;Virgil&nbsp;Abloh</p>
-    <p>&copy; 2026 Creative Endeavors</p>
-  </footer>
-</div>
-<script>
-(function () {
-  var dot = document.querySelector(".dot");
-  var menu = document.getElementById("menu");
-  var nav = document.querySelector(".nav");
-  function set(open) {
-    menu.hidden = !open;
-    dot.setAttribute("aria-expanded", String(open));
-    dot.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-  }
-  dot.addEventListener("click", function () { set(menu.hidden); });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !menu.hidden) { set(false); dot.focus(); } });
-  document.addEventListener("click", function (e) { if (!menu.hidden && !nav.contains(e.target)) set(false); });
-})();
-</script>
-<script src="/assets/ce.js?v=2"></script>
-<script>CE.applyContent();</script>
+    <div>
+      <p class="sub" style="margin-top:0">Partner a cohort in your space. Set a brief, give notes, open your studio, and meet the talent while the work is still being made.</p>
+      <div class="actions"><a class="btn" href="mailto:hello@creativeendeavors.xyz?subject=Partner%20a%20cohort">Partner a cohort</a><a class="btn" href="/events/">See events</a></div>
+    </div>
+  </section>
+</main>
+<script src="/assets/platform.js?v=1"></script>
+<script>CEP.renderIndex(document.getElementById("index"));</script>
 </body>
 </html>

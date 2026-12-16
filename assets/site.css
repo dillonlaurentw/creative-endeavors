@@ -1,0 +1,104 @@
+/* Creative Endeavors: shared look for the platform pages (home, industries, cohorts, fund).
+   White page, black type, one sans (Instrument Sans). Black bands for the Fund. */
+:root {
+  --bg: #ffffff;
+  --fg: #111111;
+  --muted: #6e6e6e;
+  --line: #e6e6e6;
+  --sans: "Instrument Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --pad: max(20px, env(safe-area-inset-left, 0px));
+  color-scheme: light;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 80px; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.55 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: clip;
+}
+a { color: inherit; text-decoration: none; transition: color .15s ease, background .15s ease; }
+a:focus-visible, button:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
+.wrap { width: 100%; max-width: 1240px; margin: 0 auto; padding-inline: var(--pad); }
+@media (min-width: 768px) { :root { --pad: max(32px, env(safe-area-inset-left, 0px)); } }
+@media (min-width: 1024px) { :root { --pad: max(48px, env(safe-area-inset-left, 0px)); } }
+
+/* Header: name left, sections right. On a phone the sections fold into the dot. */
+.top { position: sticky; top: 0; z-index: 5; background: var(--bg); }
+.top .wrap { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 64px; }
+.name { margin: 0; font-weight: 500; }
+.links { display: flex; gap: 24px; }
+.links a:hover, .links a[aria-current] { color: var(--muted); }
+.dot { display: none; margin: -8px; padding: 8px; border: 0; background: none; cursor: pointer; line-height: 0; }
+.dot span { display: block; width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--fg); background: var(--fg); }
+.dot[aria-expanded="true"] span { background: transparent; }
+@media (max-width: 760px) {
+  .dot { display: block; }
+  .links { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; gap: 10px;
+    padding: 8px var(--pad) 24px; background: var(--bg); border-bottom: 1px solid var(--line); font-size: 20px; }
+  .links.open { display: flex; }
+}
+
+/* Type */
+.kicker { margin: 0 0 16px; color: var(--muted); }
+h1, .h1 { margin: 0; font-weight: 500; font-size: clamp(40px, 7vw, 88px); line-height: 1.02; letter-spacing: -0.03em; text-wrap: balance; }
+h2 { margin: 0 0 24px; font-weight: 500; font-size: clamp(28px, 3.6vw, 44px); line-height: 1.08; letter-spacing: -0.02em; text-wrap: balance; }
+h3 { margin: 0; font-weight: 500; font-size: 20px; line-height: 1.25; }
+.sub { margin: 24px 0 0; max-width: 36rem; font-size: clamp(17px, 1.6vw, 20px); line-height: 1.45; text-wrap: pretty; }
+.muted { color: var(--muted); }
+p { text-wrap: pretty; }
+
+section { padding-block: clamp(56px, 9vw, 120px); }
+.hero { padding-top: clamp(48px, 10vw, 140px); padding-bottom: clamp(40px, 6vw, 72px); }
+.rule { background: linear-gradient(var(--fg), var(--fg)) no-repeat top center / calc(100% - 2 * var(--pad)) 1px; }
+
+/* The industry list: big rows, each one a link. Hover turns the row black. */
+.index { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--fg); }
+.index li { border-bottom: 1px solid var(--fg); }
+.index a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 16px;
+  padding: clamp(14px, 2vw, 22px) var(--pad); margin-inline: calc(-1 * var(--pad)); }
+.index .big { font-size: clamp(32px, 6.4vw, 84px); line-height: 1; letter-spacing: -0.03em; font-weight: 500; }
+.index .meta { color: var(--muted); text-align: right; white-space: nowrap; font-size: 15px; }
+.index a:hover, .index a:focus-visible { background: var(--fg); color: var(--bg); outline: none; }
+.index a:hover .meta, .index a:focus-visible .meta { color: #bdbdbd; }
+@media (max-width: 600px) { .index a { grid-template-columns: 1fr; gap: 4px; } .index .meta { text-align: left; } }
+
+/* Three-up rows (how it works, partners, cohorts) */
+.grid { display: grid; gap: 1px; padding: 1px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.grid > * { background: var(--bg); padding: 28px; outline: 1px solid var(--line); }
+.grid p { margin: 10px 0 0; }
+.steps { display: grid; gap: 32px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.steps p { margin: 10px 0 0; color: var(--muted); }
+.steps h3 { font-size: 24px; letter-spacing: -0.01em; }
+
+/* Cohort cards */
+.status { display: inline-block; margin-bottom: 14px; font-size: 14px; }
+.status::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; border: 1px solid var(--fg); vertical-align: 1px; }
+.status.open::before { background: var(--fg); }
+.cohort .facts { margin: 14px 0 0; color: var(--muted); font-size: 15px; }
+.cohort .go { display: inline-block; margin-top: 18px; border-bottom: 1px solid currentColor; }
+.cohort .go:hover { color: var(--muted); }
+.tag { color: var(--muted); font-size: 14px; }
+
+/* Buttons */
+.btn { display: inline-block; padding: 14px 22px; border: 1px solid currentColor; border-radius: 999px; font-weight: 500; }
+.btn:hover { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+
+/* Black band: the Fund */
+.band { background: var(--fg); color: var(--bg); }
+.band .muted, .band .steps p { color: #a8a8a8; }
+.band .btn:hover { background: var(--bg); color: var(--fg); border-color: var(--bg); }
+.band .grid > * { background: var(--fg); outline-color: #2a2a2a; }
+
+/* Filters on /cohorts/ */
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 32px; }
+.filters button { font: inherit; font-size: 15px; padding: 8px 16px; min-height: 40px; border: 1px solid var(--fg); border-radius: 999px; background: var(--bg); color: var(--fg); cursor: pointer; }
+.filters button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+
+/* Preview note: shown while the cohorts and partners are samples. */
+.preview { background: #f3f3f3; color: var(--muted); font-size: 14px; }
+.preview .wrap { padding-block: 8px; }
+
+footer.foot { padding-block: 48px; color: var(--muted); font-size: 14px; }
+footer.foot .epigraph { max-width: 40rem; margin: 0 0 8px; font-style: italic; }
+footer.foot p { margin: 0; }
+.two { display: grid; gap: 40px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); align-items: start; }

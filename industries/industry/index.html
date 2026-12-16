@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="Cohorts, brand partners and a fund for people building in creative technology, organized by industry: film and television, music, gaming, UI/UX, fashion and immersive.">
+<meta property="og:title" content="Industry · Creative Endeavors">
+<meta property="og:description" content="Cohorts, brand partners and a fund for people building in creative technology, organized by industry: film and television, music, gaming, UI/UX, fashion and immersive.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Creative Endeavors">
+<meta property="og:url" content="https://creativeendeavors.xyz/industries/industry/">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://creativeendeavors.xyz/industries/industry/">
+<title>Industry · Creative Endeavors</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/site.css?v=1">
+</head>
+<body>
+<main>
+  <section class="hero wrap">
+    <p class="kicker"><a href="/industries/">Industries</a></p>
+    <h1 id="name">Industry</h1>
+    <p class="sub" id="line"></p>
+  </section>
+  <section class="wrap rule" style="padding-top:48px">
+    <h2>Cohorts</h2>
+    <div class="grid" id="cohorts"></div>
+  </section>
+  <section class="wrap rule" style="padding-top:48px">
+    <h2>Brand partners</h2>
+    <div class="grid" id="partners"></div>
+    <div class="actions"><a class="btn" id="partner-cta" href="mailto:hello@creativeendeavors.xyz">Partner this industry</a></div>
+  </section>
+  <section class="band">
+    <div class="wrap two">
+      <h2>Building something here? The Fund backs it.</h2>
+      <div><p class="sub" style="margin-top:0">Cohort members get a first look. Anyone building in creative technology can apply.</p>
+      <div class="actions"><a class="btn" href="/fund/">About the Fund</a></div></div>
+    </div>
+  </section>
+</main>
+<script src="/assets/platform.js?v=1"></script>
+<script>
+(function () {
+  var slug = new URLSearchParams(location.search).get("i");
+  var i = CEP.industry(slug) || CEP.data[0];
+  document.title = i.name + " \u00b7 Creative Endeavors";
+  document.getElementById("name").textContent = i.name;
+  document.getElementById("line").textContent = i.line;
+  var c = document.getElementById("cohorts"); i.cohorts.forEach(function (x) { c.appendChild(CEP.cohortCard(x)); });
+  var p = document.getElementById("partners"); i.partners.forEach(function (x) { p.appendChild(CEP.partnerCard(x)); });
+  document.getElementById("partner-cta").href = "mailto:" + CEP.email + "?subject=" + encodeURIComponent("Partner: " + i.name);
+})();
+</script>
+</body>
+</html>
