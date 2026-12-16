@@ -1,42 +1,12 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light">
-<meta name="theme-color" content="#ffffff">
-<meta name="description" content="One-on-one programs for founders building for film and TV, music, fashion, gaming, advertising, branding and design, alongside the companies in those industries.">
-<meta property="og:title" content="Programs · Creative Endeavors">
-<meta property="og:description" content="One-on-one programs for founders building for film and TV, music, fashion, gaming, advertising, branding and design, alongside the companies in those industries.">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Creative Endeavors">
-<meta property="og:url" content="https://creativeendeavors.xyz/programs/">
-<meta name="twitter:card" content="summary">
-<link rel="canonical" href="https://creativeendeavors.xyz/programs/">
-<title>Programs · Creative Endeavors</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=8">
+<title>Creative Endeavors</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://creativeendeavors.xyz/industries/">
+<meta http-equiv="refresh" content="0; url=/industries/">
+<script>location.replace("/industries/");</script>
 </head>
-<body>
-<main>
-  <section class="hero wrap">
-    <p class="kicker">Programs</p>
-    <h1>Work with the companies that shape your industry.</h1>
-    <p class="sub">Founders work directly with the leading firms and industry professionals in their space.</p>
-  </section>
-  <section class="wrap" style="padding-top:0">
-    <div class="grid" id="all"></div>
-  </section>
-</main>
-<script src="/assets/ce.js?v=2"></script>
-<script src="/assets/platform.js?v=6"></script>
-<script>
-CEP.ready.then(function (all) {
-  var box = document.getElementById("all");
-  all.filter(function (i) { return i.program.status !== "closed"; }).forEach(function (i) { box.appendChild(CEP.programCard(i, true)); });
-});
-</script>
-</body>
+<body><p>Programs now live on each industry’s page: <a href="/industries/">see the industries</a>.</p></body>
 </html>

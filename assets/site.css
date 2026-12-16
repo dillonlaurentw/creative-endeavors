@@ -112,7 +112,7 @@ section { padding-block: clamp(48px, 7vw, 96px); }
 .btn.solid:hover { background: transparent; color: var(--fg); }
 
 /* Two separate offers side by side: Programs and Fund. */
-.offers { display: grid; gap: 40px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+.offers { display: grid; gap: 40px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
 .offer { border-top: 1px solid var(--fg); padding-top: 28px; display: flex; flex-direction: column; }
 .offer h2 { font-size: clamp(28px, 3vw, 40px); margin-bottom: 14px; }
 .offer p { margin: 0; font-size: 17px; max-width: 28rem; }

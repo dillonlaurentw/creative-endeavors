@@ -6,7 +6,7 @@
    show the DEFAULTS below instead: the industries, each with its program opening soon and no partners yet. */
 (function () {
   var EMAIL = "hello@creativeendeavors.xyz";
-  var SECTIONS = [["/industries/", "Industries"], ["/programs/", "Programs"], ["/fund/", "Fund"], ["/events/", "Events"], ["/sign-in/", "Sign in"]];
+  var SECTIONS = [["/industries/", "Industries"], ["/fund/", "Fund"], ["/events/", "Events"], ["/sign-in/", "Sign in"]];
 
   function ex(slug, name, line, status, field, partners) {
     return { slug: slug, name: name, line: line,
