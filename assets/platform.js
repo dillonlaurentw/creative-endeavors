@@ -19,7 +19,7 @@
     ex("fashion", "Fashion", "Founders building for how fashion gets designed, made and sold.", "soon", "fashion", []),
     ex("gaming", "Gaming", "Founders building for how games get made and played.", "soon", "gaming", []),
     ex("advertising-marketing", "Advertising & Marketing", "Founders building for how brands make, place and measure their work.", "soon", "advertising and marketing", []),
-    ex("design", "Design", "Founders building for how brands and products are designed: identity, UI/UX and product.", "soon", "branding, UI/UX and product design", [])
+    ex("branding-design", "Branding & Design", "Founders building for how brands and products are designed: identity, UI/UX and product.", "soon", "branding, UI/UX and product design", [])
   ];
 
   var data = [];

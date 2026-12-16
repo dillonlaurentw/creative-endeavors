@@ -698,7 +698,7 @@ select v.* from (values
   ('gaming', 'Gaming', 'Founders building for how games get made and played.', 'soon', 'Work directly with leading firms and professionals in gaming.', 30, true),
   ('advertising-marketing', 'Advertising & Marketing', 'Founders building for how brands make, place and measure their work.', 'soon', 'Work directly with leading firms and professionals in advertising and marketing.', 45, true),
   ('fashion', 'Fashion', 'Founders building for how fashion gets designed, made and sold.', 'soon', 'Work directly with leading firms and professionals in fashion.', 25, true),
-  ('design', 'Design', 'Founders building for how brands and products are designed: identity, UI/UX and product.', 'soon', 'Work directly with leading firms and professionals in branding, UI/UX and product design.', 50, true)
+  ('branding-design', 'Branding & Design', 'Founders building for how brands and products are designed: identity, UI/UX and product.', 'soon', 'Work directly with leading firms and professionals in branding, UI/UX and product design.', 50, true)
 ) as v(slug, name, line, program_status, program_about, sort, published)
 where not exists (select 1 from public.ce_industries);
 
