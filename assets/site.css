@@ -103,6 +103,12 @@ section { padding-block: clamp(56px, 9vw, 120px); }
 /* Black band: the Fund */
 /* Black band */
 .band { background: var(--fg); color: var(--bg); }
+/* Pages that open on a black band (the Fund): the header is black too. */
+.dark-top .top, .dark-top .menu { background: var(--fg); color: var(--bg); }
+.dark-top .top a:hover, .dark-top .top a:focus-visible, .dark-top .menu a[aria-current] { color: #a8a8a8; }
+.dark-top .dot span { border-color: var(--bg); background: var(--bg); }
+.dark-top .dot[aria-expanded="true"] span { background: transparent; }
+.dark-top .dot:focus-visible { outline-color: var(--bg); }
 .band .muted, .band .steps p { color: #a8a8a8; }
 .band .btn:hover { background: var(--bg); color: var(--fg); border-color: var(--bg); }
 .btn.solid { background: var(--fg); color: var(--bg); border-color: var(--fg); }
