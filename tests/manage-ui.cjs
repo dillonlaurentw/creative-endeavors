@@ -329,7 +329,7 @@ async function handle(route) {
   // The public industry page shows the program and partner from the database.
   await pub.setViewportSize({ width: 1280, height: 900 });
   await pub.goto('http://localhost:8766/industries/industry/?i=music'); await pub.waitForSelector('text=Northside Records');
-  ok(!(await pub.isVisible('.preview')), 'real data, no preview bar');
+  ok(await pub.isVisible('text=Applications open'), 'industry page shows the program from the database');
   await pub.goto('http://localhost:8766/'); await pub.waitForSelector('.index .other'); ok(true, 'industries list offers Something else');
   await pub.screenshot({ path: S + '/pub-industry.png', fullPage: true });
 

@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=4">
+<link rel="stylesheet" href="/assets/site.css?v=5">
 </head>
 <body>
 <main>
@@ -56,7 +56,7 @@
   </section>
 </main>
 <script src="/assets/ce.js?v=2"></script>
-<script src="/assets/platform.js?v=3"></script>
+<script src="/assets/platform.js?v=4"></script>
 <script>
 /* Applications go to the database through ce_apply() (supabase/setup.sql section 7)
    and show up in /manage/ → Applications. */
@@ -77,7 +77,7 @@
 
   CEP.ready.then(function (all) {
     var sel = $("industry");
-    var list = all.filter(function (i) { return kind !== "program" || i.program.status === "open"; });
+    var list = all.filter(function (i) { return kind !== "program" || i.program.status !== "closed"; });
     sel.appendChild(new Option(c.needsIndustry ? "Choose an industry" : "Any or several", ""));
     list.forEach(function (i) { sel.appendChild(new Option(i.name, i.slug)); });
     sel.appendChild(new Option("Something else", "other"));

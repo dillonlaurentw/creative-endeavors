@@ -3,7 +3,7 @@
 
    Industries and their partners come from the database (/manage/ → Industries and Partners).
    Until the database has industries (before supabase/setup.sql section 7 has been run), the pages
-   show the EXAMPLES below instead, with a grey line at the top saying they're examples. */
+   show the DEFAULTS below instead: the industries, each with its program opening soon and no partners yet. */
 (function () {
   var EMAIL = "hello@creativeendeavors.xyz";
   var SECTIONS = [["/industries/", "Industries"], ["/programs/", "Programs"], ["/fund/", "Fund"], ["/events/", "Events"], ["/sign-in/", "Sign in"]];
@@ -13,18 +13,12 @@
       program: { status: status, about: "Work directly with leading firms and professionals in " + field + "." },
       partners: partners.map(function (p) { return { name: null, kind: p[0], offers: p[1] }; }) };
   }
-  var EXAMPLES = [
-    ex("film-television", "Film & Television", "Founders building for how film and TV get made and watched.", "open", "film and television",
-      [["Film studio", "Production insight and pilots"], ["Streaming platform", "Product and distribution insight"], ["Post-production house", "Workflow access and testing"]]),
-    ex("music", "Music", "Founders building for how music gets made, released and heard.", "open", "music",
-      [["Record label", "A&R and artist access"], ["Streaming service", "Product insight"], ["Live music company", "Pilots at live shows"]]),
-    ex("fashion", "Fashion", "Founders building for how fashion gets designed, made and sold.", "soon", "fashion",
-      [["Fashion house", "Studio access and pilots"], ["Retailer", "Pilots in stores and online"]]),
-    ex("gaming", "Gaming", "Founders building for how games get made and played.", "soon", "gaming",
-      [["Game publisher", "Publishing insight and playtesting"], ["Game studio", "Pilots with working teams"]]),
-    ex("advertising-marketing", "Advertising & Marketing", "Founders building for how brands make, place and measure their work.", "soon", "advertising and marketing",
-      [["Creative agency", "Campaign briefs and client access"], ["Consumer brand", "Real campaigns to pilot with"], ["Media company", "Distribution and audience insight"]])
-
+  var DEFAULTS = [
+    ex("film-television", "Film & Television", "Founders building for how film and TV get made and watched.", "soon", "film and television", []),
+    ex("music", "Music", "Founders building for how music gets made, released and heard.", "soon", "music", []),
+    ex("fashion", "Fashion", "Founders building for how fashion gets designed, made and sold.", "soon", "fashion", []),
+    ex("gaming", "Gaming", "Founders building for how games get made and played.", "soon", "gaming", []),
+    ex("advertising-marketing", "Advertising & Marketing", "Founders building for how brands make, place and measure their work.", "soon", "advertising and marketing", [])
   ];
 
   var data = [];
@@ -63,10 +57,6 @@
     document.addEventListener("click", function (e) { if (!menu.hidden && !nav.contains(e.target)) set(false); });
     row.append(mail, dot); nav.append(row, menu); top.append(name, nav);
     document.body.prepend(top);
-  }
-  function sampleNote() {
-    var p = el("div", "preview"), w = el("div", "wrap", "Preview: the programs and partners shown are examples, not announced yet.");
-    p.appendChild(w); document.body.prepend(p);
   }
 
   function footer() {
@@ -122,8 +112,7 @@
 
   header(); footer();
   var ready = load().then(function (rows) {
-    data = rows || EXAMPLES;
-    if (!rows) sampleNote();
+    data = rows || DEFAULTS;
     return data;
   });
 

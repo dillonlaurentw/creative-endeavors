@@ -122,8 +122,6 @@ section { padding-block: clamp(56px, 9vw, 120px); }
 .filters button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
 
 /* Preview note: shown while the cohorts and partners are samples. */
-.preview { background: #f3f3f3; color: var(--muted); font-size: 14px; }
-.preview .wrap { padding-block: 8px; }
 
 footer.foot { padding-block: 48px; color: var(--muted); font-size: 14px; }
 footer.foot .epigraph { max-width: 40rem; margin: 0 0 8px; font-style: italic; }
