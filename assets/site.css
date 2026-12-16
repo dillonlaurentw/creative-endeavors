@@ -57,15 +57,15 @@ section { padding-block: clamp(56px, 9vw, 120px); }
   padding: clamp(14px, 2vw, 22px) var(--pad); margin-inline: calc(-1 * var(--pad)); }
 .index .big { font-size: clamp(32px, 6.4vw, 84px); line-height: 1; letter-spacing: -0.03em; font-weight: 500; }
 .index .meta { color: var(--muted); text-align: right; white-space: nowrap; font-size: 15px; }
-.index a:hover, .index a:focus-visible { background: var(--c, var(--fg)); color: var(--on, var(--bg)); outline: none; }
-.index a:hover .meta, .index a:focus-visible .meta { color: inherit; }
+.index a:hover, .index a:focus-visible { background: var(--fg); color: var(--bg); outline: none; }
+.index a:hover .meta, .index a:focus-visible .meta { color: #bdbdbd; }
 .index a .big::after { content: " \2197"; font-size: .5em; vertical-align: .55em; opacity: 0; transition: opacity .15s ease; }
 .index a:hover .big::after, .index a:focus-visible .big::after { opacity: 1; }
 @media (max-width: 600px) { .index a { grid-template-columns: 1fr; gap: 4px; } .index .meta { text-align: left; } }
 
 /* Three-up rows (how it works, partners, cohorts) */
-.grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
-.grid > * { background: var(--bg); padding: 28px; border: 1px solid var(--fg); border-radius: 20px; }
+.grid { display: grid; gap: 1px; padding: 1px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.grid > * { background: var(--bg); padding: 28px; outline: 1px solid var(--line); }
 .grid p { margin: 10px 0 0; }
 .steps { display: grid; gap: 32px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
 .steps p { margin: 10px 0 0; color: var(--muted); }
@@ -74,8 +74,7 @@ section { padding-block: clamp(56px, 9vw, 120px); }
 /* Cohort cards */
 .status { display: inline-block; margin-bottom: 14px; font-size: 14px; }
 .status::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; border: 1px solid var(--fg); vertical-align: 1px; }
-.status.open::before { background: var(--c, var(--fg)); border-color: var(--c, var(--fg)); }
-.cohort { border-top: 8px solid var(--c, var(--fg)) !important; }
+.status.open::before { background: var(--fg); }
 .cohort .facts { margin: 14px 0 0; color: var(--muted); font-size: 15px; }
 .cohort .go { display: inline-block; margin-top: 18px; border-bottom: 1px solid currentColor; }
 .cohort .go:hover { color: var(--muted); }
@@ -87,29 +86,20 @@ section { padding-block: clamp(56px, 9vw, 120px); }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
 
 /* Black band: the Fund */
-/* Bands: black, or the Fund's yellow, or an industry's own color. */
+/* Black band */
 .band { background: var(--fg); color: var(--bg); }
 .band .muted, .band .steps p { color: #a8a8a8; }
 .band .btn:hover { background: var(--bg); color: var(--fg); border-color: var(--bg); }
-.band.fund { background: #ffe14d; color: var(--fg); }
-.band.fund .muted, .band.fund .steps p { color: #4a4410; }
-.band.fund .btn:hover, .band.hue .btn:hover { background: var(--fg); color: var(--bg); border-color: var(--fg); }
-.band.hue { background: var(--c); color: var(--on); }
-.band.hue .kicker, .band.hue .kicker a { color: inherit; opacity: .8; }
 .btn.solid { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 .btn.solid:hover { background: transparent; color: var(--fg); }
 
 /* Two separate offers side by side: Programs and Fund. */
-.offers { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
-.offer { border-radius: 28px; padding: clamp(28px, 4vw, 48px); display: flex; flex-direction: column; min-height: 360px; }
+.offers { display: grid; gap: 40px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+.offer { border-top: 1px solid var(--fg); padding-top: 28px; display: flex; flex-direction: column; }
 .offer h2 { font-size: clamp(36px, 5vw, 64px); margin-bottom: 16px; }
 .offer p { margin: 0; font-size: 18px; max-width: 28rem; }
 .offer .actions { margin-top: auto; padding-top: 32px; }
-.offer.programs { background: var(--fg); color: var(--bg); }
-.offer.programs .btn:hover { background: var(--bg); color: var(--fg); border-color: var(--bg); }
-.offer.fund { background: #ffe14d; }
-.offer.fund .btn:hover { background: var(--fg); color: #ffe14d; border-color: var(--fg); }
-.either { margin: 20px 0 0; font-size: 18px; }
+.either { margin: 32px 0 0; color: var(--muted); }
 
 /* Filters on /cohorts/ */
 .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 32px; }
@@ -125,5 +115,3 @@ footer.foot .epigraph { max-width: 40rem; margin: 0 0 8px; font-style: italic; }
 footer.foot p { margin: 0; }
 .two { display: grid; gap: 40px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); align-items: start; }
 #program { grid-template-columns: minmax(0, 44rem); }
-.index .meta::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 10px; border-radius: 50%; background: var(--c, var(--fg)); vertical-align: 0; }
-.index a:hover .meta::before, .index a:focus-visible .meta::before { background: currentColor; }

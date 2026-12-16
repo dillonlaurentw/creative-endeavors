@@ -21,14 +21,12 @@
 </head>
 <body>
 <main>
-  <section class="band hue" id="top">
-    <div class="wrap hero">
-      <p class="kicker"><a href="/industries/">Industries</a></p>
-      <h1 id="name">Industry</h1>
-      <p class="sub" id="line"></p>
-    </div>
+  <section class="hero wrap">
+    <p class="kicker"><a href="/industries/">Industries</a></p>
+    <h1 id="name">Industry</h1>
+    <p class="sub" id="line"></p>
   </section>
-  <section class="wrap">
+  <section class="wrap rule" style="padding-top:48px">
     <h2>Program</h2>
     <div class="grid" id="program"></div>
   </section>
@@ -37,7 +35,7 @@
     <div class="grid" id="partners"></div>
     <div class="actions"><a class="btn" id="partner-cta" href="mailto:hello@creativeendeavors.xyz">Partner with us</a></div>
   </section>
-  <section class="band fund">
+  <section class="band">
     <div class="wrap two">
       <h2>Building something here? Apply to the Fund.</h2>
       <div><p class="sub" style="margin-top:0">It’s separate from programs. Apply to one, the other, or both.</p>
@@ -53,7 +51,6 @@
   document.title = i.name + " \u00b7 Creative Endeavors";
   document.getElementById("name").textContent = i.name;
   document.getElementById("line").textContent = i.line;
-  var top = document.getElementById("top"); top.style.setProperty("--c", i.color); top.style.setProperty("--on", i.on);
   document.getElementById("program").appendChild(CEP.programCard(i));
   var p = document.getElementById("partners"); i.partners.forEach(function (x) { p.appendChild(CEP.partnerCard(x)); });
   document.getElementById("partner-cta").href = "mailto:" + CEP.email + "?subject=" + encodeURIComponent("Partner: " + i.name);

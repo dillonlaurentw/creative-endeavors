@@ -7,29 +7,28 @@
 
   // Programs are one-on-one, for founders building for an industry, alongside the companies in it
   // (the studios, labels, brands and platforms they're building for). Programs and the Fund are separate.
-  // color is the industry's own color (hover on the big list, its page's top band); on is the text color on it.
   var PLATFORM = [
-    { slug: "film-television", name: "Film & Television", color: "#ff5a36", on: "#111111",
+    { slug: "film-television", name: "Film & Television",
       line: "Founders building for how film and TV get made and watched.",
       program: { status: "open", about: "One-on-one, built around what you’re building, alongside the studios, networks and platforms you’re building for." },
       partners: [ { kind: "Film studio", gives: "Production insight and pilots" }, { kind: "Streaming platform", gives: "Product and distribution insight" }, { kind: "Post-production house", gives: "Workflow access and testing" } ] },
-    { slug: "music", name: "Music", color: "#7b5cff", on: "#ffffff",
+    { slug: "music", name: "Music",
       line: "Founders building for how music gets made, released and heard.",
       program: { status: "open", about: "One-on-one, built around what you’re building, alongside the labels, artists and platforms you’re building for." },
       partners: [ { kind: "Record label", gives: "A&R and artist access" }, { kind: "Streaming service", gives: "Product insight" }, { kind: "Live music company", gives: "Pilots at live shows" } ] },
-    { slug: "gaming", name: "Gaming", color: "#2fd06b", on: "#111111",
+    { slug: "gaming", name: "Gaming",
       line: "Founders building for how games get made and played.",
       program: { status: "soon", about: "One-on-one, built around what you’re building, alongside the studios, publishers and players you’re building for." },
       partners: [ { kind: "Game publisher", gives: "Publishing insight and playtesting" }, { kind: "Game studio", gives: "Pilots with working teams" } ] },
-    { slug: "ui-ux", name: "UI/UX & Product", color: "#2f6bff", on: "#ffffff",
+    { slug: "ui-ux", name: "UI/UX & Product",
       line: "Founders building the products and interfaces people use every day.",
       program: { status: "open", about: "One-on-one, built around what you’re building, alongside the brands and product teams you’re building for." },
       partners: [ { kind: "Consumer brand", gives: "Real products to build for" }, { kind: "Design agency", gives: "Design leadership" } ] },
-    { slug: "fashion", name: "Fashion", color: "#ff5fa8", on: "#111111",
+    { slug: "fashion", name: "Fashion",
       line: "Founders building for how fashion gets designed, made and sold.",
       program: { status: "soon", about: "One-on-one, built around what you’re building, alongside the houses, brands and retailers you’re building for." },
       partners: [ { kind: "Fashion house", gives: "Studio access and pilots" }, { kind: "Retailer", gives: "Pilots in stores and online" } ] },
-    { slug: "immersive", name: "Immersive & XR", color: "#18c7c7", on: "#111111",
+    { slug: "immersive", name: "Immersive & XR",
       line: "Founders building for experiences people step into: XR, spatial and live.",
       program: { status: "soon", about: "One-on-one, built around what you’re building, alongside the venues, agencies and audiences you’re building for." },
       partners: [ { kind: "Experiential agency", gives: "Live pilots" }, { kind: "Museum or venue", gives: "Space to test with real audiences" } ] }
@@ -73,7 +72,6 @@
   function renderIndex(ul) {
     PLATFORM.forEach(function (i) {
       var li = el("li"), a = el("a"); a.href = "/industries/industry/?i=" + i.slug;
-      a.style.setProperty("--c", i.color); a.style.setProperty("--on", i.on);
       a.append(el("span", "big", i.name),
         el("span", "meta", i.partners.length + " partners · " + (i.program.status === "open" ? "program open" : "program opening soon")));
       li.appendChild(a); ul.appendChild(li);
@@ -82,7 +80,6 @@
 
   function programCard(i, withName) {
     var c = i.program, d = el("article", "cohort");
-    d.style.setProperty("--c", i.color);
     d.appendChild(el("span", "status" + (c.status === "open" ? " open" : ""), c.status === "open" ? "Applications open" : "Opening soon"));
     d.appendChild(el("h3", "", i.name + (withName ? "" : " program")));
     d.appendChild(el("p", "", c.about));
