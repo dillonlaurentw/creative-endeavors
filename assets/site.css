@@ -102,3 +102,4 @@ footer.foot { padding-block: 48px; color: var(--muted); font-size: 14px; }
 footer.foot .epigraph { max-width: 40rem; margin: 0 0 8px; font-style: italic; }
 footer.foot p { margin: 0; }
 .two { display: grid; gap: 40px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); align-items: start; }
+#program { grid-template-columns: minmax(0, 44rem); }

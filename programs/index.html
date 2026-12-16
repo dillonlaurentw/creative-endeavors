@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="One-to-one programs for creative founders in film and television, music, gaming, UI/UX, fashion and immersive.">
+<meta property="og:title" content="Programs · Creative Endeavors">
+<meta property="og:description" content="One-to-one programs for creative founders in film and television, music, gaming, UI/UX, fashion and immersive.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Creative Endeavors">
+<meta property="og:url" content="https://creativeendeavors.xyz/programs/">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://creativeendeavors.xyz/programs/">
+<title>Programs · Creative Endeavors</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/site.css?v=1">
+</head>
+<body>
+<main>
+  <section class="hero wrap">
+    <p class="kicker">Programs</p>
+    <h1>Built around you. Not a class.</h1>
+    <p class="sub">Every program is one-to-one: shaped around one founder or company, with the right people from your industry behind it.</p>
+  </section>
+  <section class="wrap" style="padding-top:0">
+    <div class="grid" id="all"></div>
+  </section>
+</main>
+<script src="/assets/platform.js?v=1"></script>
+<script>
+(function () { var all = document.getElementById("all"); CEP.data.forEach(function (i) { all.appendChild(CEP.programCard(i, true)); }); })();
+</script>
+</body>
+</html>

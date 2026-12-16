@@ -1,91 +1,40 @@
-/* Creative Endeavors platform: industries, their cohorts and brand partners, and the shared header and footer.
-   Every page loads this file. To change an industry, cohort or partner, edit PLATFORM below.
-   SAMPLE = true shows a grey line at the top of each page saying the cohorts and partners are examples;
+/* Creative Endeavors platform: industries, their programs and brand partners, and the shared header and footer.
+   Every page loads this file. To change an industry, program or partner, edit PLATFORM below.
+   SAMPLE = true shows a grey line at the top of each page saying the programs and partners are examples;
    set it to false once the real ones are in. */
 (function () {
   var SAMPLE = true;
 
+  // Each program is one-to-one: built around one founder or company at a time.
   var PLATFORM = [
-    {
-      slug: "film-television", name: "Film & Television",
-      line: "Story, production and post, with the tools changing how all three get made.",
-      cohorts: [
-        { name: "Film & TV Cohort", season: "Spring 2027", status: "open", length: "10 weeks", format: "In person and online",
-          about: "Writers, directors, editors and VFX artists building their next project, with partner studios giving notes and access." }
-      ],
-      partners: [
-        { kind: "Post-production house", gives: "Edit suites, colorists and a final-cut review" },
-        { kind: "Independent studio", gives: "Development notes and a pitch session" },
-        { kind: "Streaming platform", gives: "A brief for the cohort and a showcase" }
-      ]
-    },
-    {
-      slug: "music", name: "Music",
-      line: "Artists, producers and the people building what music sounds like next.",
-      cohorts: [
-        { name: "Music Cohort", season: "Spring 2027", status: "open", length: "8 weeks", format: "In person and online",
-          about: "Producers, artists and audio engineers making new work and new tools, with labels and studios in the room." },
-        { name: "Music Tech Lab", season: "Fall 2027", status: "soon", length: "12 weeks", format: "In person",
-          about: "For people building instruments, plugins and platforms for musicians." }
-      ],
-      partners: [
-        { kind: "Record label", gives: "A&R sessions and a release brief" },
-        { kind: "Recording studio", gives: "Studio time for every member" },
-        { kind: "Audio software company", gives: "Tools, engineers and mentorship" }
-      ]
-    },
-    {
-      slug: "gaming", name: "Gaming",
-      line: "Game designers, artists and engineers, from first prototype to first players.",
-      cohorts: [
-        { name: "Games Cohort", season: "Summer 2027", status: "soon", length: "12 weeks", format: "In person and online",
-          about: "Small teams taking a prototype to a playable build, with feedback from partner studios every two weeks." }
-      ],
-      partners: [
-        { kind: "Game studio", gives: "Playtests and design reviews" },
-        { kind: "Engine and tools company", gives: "Licenses and technical mentors" }
-      ]
-    },
-    {
-      slug: "ui-ux", name: "UI/UX & Product",
-      line: "Designers shaping the interfaces people use every day.",
-      cohorts: [
-        { name: "Product Design Cohort", season: "Spring 2027", status: "open", length: "8 weeks", format: "Online",
-          about: "Designers working on real briefs from partner companies, with critique from their design teams." }
-      ],
-      partners: [
-        { kind: "Product company", gives: "A live brief and a design-team critique" },
-        { kind: "Design agency", gives: "Portfolio reviews and a paid project" }
-      ]
-    },
-    {
-      slug: "fashion", name: "Fashion",
-      line: "Design, culture and commerce, and the technology underneath them.",
-      cohorts: [
-        { name: "Fashion & Technology Cohort", season: "Fall 2027", status: "soon", length: "10 weeks", format: "In person",
-          about: "Designers and founders working on product, digital fashion and new ways to sell." }
-      ],
-      partners: [
-        { kind: "Fashion house", gives: "Studio visits and a design brief" },
-        { kind: "Retail brand", gives: "A pop-up space for the cohort's work" }
-      ]
-    },
-    {
-      slug: "immersive", name: "Immersive & XR",
-      line: "Spatial, interactive and live work: installations, XR, and experiences you walk into.",
-      cohorts: [
-        { name: "Immersive Cohort", season: "Summer 2027", status: "soon", length: "10 weeks", format: "In person",
-          about: "Artists and technologists building installations and XR pieces, ending in a public show." }
-      ],
-      partners: [
-        { kind: "Experiential agency", gives: "Production support and a commission" },
-        { kind: "Hardware company", gives: "Headsets, sensors and engineers" }
-      ]
-    }
+    { slug: "film-television", name: "Film & Television",
+      line: "Filmmakers, studios and the people changing how stories get made and seen.",
+      program: { status: "open", about: "For a filmmaker or studio with a project in motion. We shape the plan around you and bring in the people in film and TV who can move it." },
+      partners: [ { kind: "Post-production house", gives: "Edit suites and color" }, { kind: "Independent studio", gives: "Development and pitching" }, { kind: "Streaming platform", gives: "Distribution and a showcase" } ] },
+    { slug: "music", name: "Music",
+      line: "Artists, producers and the people shaping what music sounds like next.",
+      program: { status: "open", about: "For an artist, producer or music company ready for their next step. Built around what you're making, with the right label, studio and tool partners behind it." },
+      partners: [ { kind: "Record label", gives: "A&R and release support" }, { kind: "Recording studio", gives: "Studio time" }, { kind: "Audio software company", gives: "Tools and engineers" } ] },
+    { slug: "gaming", name: "Gaming",
+      line: "Game makers, from first prototype to first players.",
+      program: { status: "soon", about: "For a game studio or solo developer taking a game further. A plan built around your game, with studios and tool makers in your corner." },
+      partners: [ { kind: "Game studio", gives: "Playtesting and design support" }, { kind: "Engine and tools company", gives: "Licenses and technical support" } ] },
+    { slug: "ui-ux", name: "UI/UX & Product",
+      line: "Designers and product builders shaping what people use every day.",
+      program: { status: "open", about: "For a designer or product company growing what they've built. Shaped around your work, with product and design leaders alongside you." },
+      partners: [ { kind: "Product company", gives: "Design leadership and real projects" }, { kind: "Design agency", gives: "Portfolio reviews and paid work" } ] },
+    { slug: "fashion", name: "Fashion",
+      line: "Designers and brands at the meeting point of culture and commerce.",
+      program: { status: "soon", about: "For a designer or fashion brand building what's next. A plan around your label, with houses and retailers who can open doors." },
+      partners: [ { kind: "Fashion house", gives: "Studio access and mentorship" }, { kind: "Retail brand", gives: "Space to show and sell" } ] },
+    { slug: "immersive", name: "Immersive & XR",
+      line: "Installations, XR and experiences you walk into.",
+      program: { status: "soon", about: "For an artist or studio making spatial and live work. Built around your piece, with production and hardware partners to make it real." },
+      partners: [ { kind: "Experiential agency", gives: "Production support" }, { kind: "Hardware company", gives: "Headsets, sensors and engineers" } ] }
   ];
 
   var EMAIL = "hello@creativeendeavors.xyz";
-  var SECTIONS = [["/industries/", "Industries"], ["/cohorts/", "Cohorts"], ["/fund/", "Fund"], ["/events/", "Events"], ["/sign-in/", "Sign in"]];
+  var SECTIONS = [["/industries/", "Industries"], ["/programs/", "Programs"], ["/fund/", "Fund"], ["/events/", "Events"], ["/sign-in/", "Sign in"]];
 
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
 
@@ -103,7 +52,7 @@
     wrap.append(name, nav, dot); top.appendChild(wrap);
     document.body.prepend(top);
     if (SAMPLE) {
-      var p = el("div", "preview"), w = el("div", "wrap", "Preview: the cohorts and partners shown are examples, not announced programs.");
+      var p = el("div", "preview"), w = el("div", "wrap", "Preview: the programs and partners shown are examples, not announced yet.");
       p.appendChild(w); document.body.prepend(p);
     }
   }
@@ -117,28 +66,26 @@
   }
 
   function industry(slug) { return PLATFORM.filter(function (i) { return i.slug === slug; })[0]; }
-  function openCount(i) { return i.cohorts.filter(function (c) { return c.status === "open"; }).length; }
 
   // The big list of industries, used on the homepage and /industries/.
   function renderIndex(ul) {
     PLATFORM.forEach(function (i) {
       var li = el("li"), a = el("a"); a.href = "/industries/industry/?i=" + i.slug;
-      var n = openCount(i);
       a.append(el("span", "big", i.name),
-        el("span", "meta", i.partners.length + " partners · " + (n ? n + " cohort open" : "cohort coming soon")));
+        el("span", "meta", i.partners.length + " partners · " + (i.program.status === "open" ? "program open" : "program opening soon")));
       li.appendChild(a); ul.appendChild(li);
     });
   }
 
-  function cohortCard(c, ind) {
-    var d = el("article", "cohort");
+  function programCard(i, withName) {
+    var c = i.program, d = el("article", "cohort");
     d.appendChild(el("span", "status" + (c.status === "open" ? " open" : ""), c.status === "open" ? "Applications open" : "Opening soon"));
-    if (ind) { var t = el("p", "tag"); var a = el("a", "", ind.name); a.href = "/industries/industry/?i=" + ind.slug; t.appendChild(a); t.style.margin = "0 0 6px"; d.appendChild(t); }
-    d.appendChild(el("h3", "", c.name + ", " + c.season));
+    d.appendChild(el("h3", "", i.name + (withName ? "" : " program")));
     d.appendChild(el("p", "", c.about));
-    d.appendChild(el("p", "facts", c.length + " · " + c.format));
+    d.appendChild(el("p", "facts", "One-to-one \u00B7 Rolling applications"));
     var go = el("a", "go", c.status === "open" ? "Apply" : "Get notified");
-    go.href = "mailto:" + EMAIL + "?subject=" + encodeURIComponent((c.status === "open" ? "Apply: " : "Notify me: ") + c.name + ", " + c.season);
+    go.href = withName ? "/industries/industry/?i=" + i.slug : "mailto:" + EMAIL + "?subject=" + encodeURIComponent((c.status === "open" ? "Apply: " : "Notify me: ") + i.name + " program");
+    if (withName) go.textContent = "See " + i.name;
     d.appendChild(go);
     return d;
   }
@@ -150,6 +97,6 @@
     return d;
   }
 
-  window.CEP = { data: PLATFORM, email: EMAIL, industry: industry, renderIndex: renderIndex, cohortCard: cohortCard, partnerCard: partnerCard, el: el };
+  window.CEP = { data: PLATFORM, email: EMAIL, industry: industry, renderIndex: renderIndex, programCard: programCard, partnerCard: partnerCard, el: el };
   header(); footer();
 })();
