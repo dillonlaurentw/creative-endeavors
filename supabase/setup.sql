@@ -693,12 +693,13 @@ create table if not exists public.ce_industries (
 -- the whole section, they start published; change or hide them in /manage/ → Industries).
 insert into public.ce_industries (slug, name, line, program_status, program_about, sort, published)
 select v.* from (values
-  ('film-television', 'Film & Television', 'Founders building for how film and TV get made and watched.', 'open', 'Work directly with leading firms and professionals in film and television. Tailored to your company.', 10, true),
-  ('music', 'Music', 'Founders building for how music gets made, released and heard.', 'open', 'Work directly with leading firms and professionals in music. Tailored to your company.', 20, true),
-  ('gaming', 'Gaming', 'Founders building for how games get made and played.', 'soon', 'Work directly with leading firms and professionals in gaming. Tailored to your company.', 30, true),
-  ('ui-ux', 'UI/UX & Product', 'Founders building the products and interfaces people use every day.', 'open', 'Work directly with leading firms and professionals in product and design. Tailored to your company.', 40, true),
-  ('fashion', 'Fashion', 'Founders building for how fashion gets designed, made and sold.', 'soon', 'Work directly with leading firms and professionals in fashion. Tailored to your company.', 50, true),
-  ('immersive', 'Immersive & XR', 'Founders building for experiences people step into: XR, spatial and live.', 'soon', 'Work directly with leading firms and professionals in immersive and XR. Tailored to your company.', 60, true)
+  ('film-television', 'Film & Television', 'Founders building for how film and TV get made and watched.', 'open', 'Work directly with leading firms and professionals in film and television.', 10, true),
+  ('music', 'Music', 'Founders building for how music gets made, released and heard.', 'open', 'Work directly with leading firms and professionals in music.', 20, true),
+  ('gaming', 'Gaming', 'Founders building for how games get made and played.', 'soon', 'Work directly with leading firms and professionals in gaming.', 30, true),
+  ('ui-ux', 'UI/UX & Product', 'Founders building the products and interfaces people use every day.', 'open', 'Work directly with leading firms and professionals in product and design.', 40, true),
+  ('advertising-marketing', 'Advertising & Marketing', 'Founders building for how brands make, place and measure their work.', 'soon', 'Work directly with leading firms and professionals in advertising and marketing.', 45, true),
+  ('fashion', 'Fashion', 'Founders building for how fashion gets designed, made and sold.', 'soon', 'Work directly with leading firms and professionals in fashion.', 50, true),
+  ('immersive', 'Immersive & XR', 'Founders building for experiences people step into: XR, spatial and live.', 'soon', 'Work directly with leading firms and professionals in immersive and XR.', 60, true)
 ) as v(slug, name, line, program_status, program_about, sort, published)
 where not exists (select 1 from public.ce_industries);
 
