@@ -34,6 +34,7 @@
   <section class="wrap" style="padding-top:0">
     <form class="form" id="form" novalidate>
       <label class="f" id="ind-wrap"><span>Industry</span><select id="industry"></select></label>
+      <label class="f" id="other-wrap" hidden><span>Which industry?</span><input id="industry-other" maxlength="200" placeholder="e.g. Publishing, sports, architecture"></label>
       <div class="pair">
         <label class="f"><span>Your name</span><input id="name" autocomplete="name" maxlength="200" required></label>
         <label class="f"><span>Email</span><input id="email" type="email" autocomplete="email" maxlength="320" required></label>
@@ -79,7 +80,10 @@
     var list = all.filter(function (i) { return kind !== "program" || i.program.status === "open"; });
     sel.appendChild(new Option(c.needsIndustry ? "Choose an industry" : "Any or several", ""));
     list.forEach(function (i) { sel.appendChild(new Option(i.name, i.slug)); });
+    sel.appendChild(new Option("Something else", "other"));
     if (q.get("i")) sel.value = q.get("i");
+    sel.onchange = function () { $("other-wrap").hidden = sel.value !== "other"; if (sel.value === "other") $("industry-other").focus(); };
+    $("other-wrap").hidden = sel.value !== "other";
   });
 
   function show(t, bad) { $("msg").textContent = t; $("msg").className = "msg" + (bad ? " bad" : ""); }
@@ -88,6 +92,9 @@
     if ($("hp").value) return;
     var v = { industry: $("industry").value, name: $("name").value.trim(), email: $("email").value.trim(), company: $("company").value.trim(), website: $("website").value.trim(), about: $("about").value.trim() };
     if (c.needsIndustry && !v.industry) return show("Choose an industry.", true);
+    v.other = v.industry === "other" ? $("industry-other").value.trim() : "";
+    if (v.industry === "other" && !v.other) return show("Tell us which industry.", true);
+    if (v.industry === "other") v.industry = "";
     if (!v.name) return show("Add your name.", true);
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email)) return show("Check your email address.", true);
     if (kind === "partner" && !v.company) return show("Add your firm.", true);
@@ -97,7 +104,7 @@
     fetch(CE.url + "/rest/v1/rpc/ce_apply", {
       method: "POST",
       headers: { apikey: CE.key, "Content-Type": "application/json" },
-      body: JSON.stringify({ p_kind: kind, p_industry: v.industry || null, p_name: v.name, p_email: v.email, p_company: v.company || null, p_website: v.website || null, p_about: v.about })
+      body: JSON.stringify({ p_kind: kind, p_industry: v.industry || null, p_name: v.name, p_email: v.email, p_company: v.company || null, p_website: v.website || null, p_about: v.about, p_industry_other: v.other || null })
     }).then(function (r) {
       if (r.ok) { $("form").hidden = true; $("done").hidden = false; return; }
       return r.json().catch(function () { return {}; }).then(function (b) {

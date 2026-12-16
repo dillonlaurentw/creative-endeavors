@@ -88,6 +88,10 @@
       a.append(el("span", "big", i.name), el("span", "meta", meta));
       li.appendChild(a); ul.appendChild(li);
     });
+    // For founders whose industry isn't listed yet.
+    var li = el("li", "other"), a = el("a"); a.href = applyUrl("program", "other");
+    a.append(el("span", "big", "Something else"), el("span", "meta", "Not listed? Apply anyway"));
+    li.appendChild(a); ul.appendChild(li);
   }
 
   function applyUrl(kind, slug) { return "/apply/?for=" + kind + (slug ? "&i=" + encodeURIComponent(slug) : ""); }

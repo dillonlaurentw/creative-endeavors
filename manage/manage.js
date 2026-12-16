@@ -833,12 +833,12 @@
         if (filters.appKind !== "all" && a.kind !== filters.appKind) return false;
         if (filters.appStatus === "open" && !(a.status === "new" || a.status === "reviewing")) return false;
         if (filters.appStatus !== "open" && filters.appStatus !== "all" && a.status !== filters.appStatus) return false;
-        return matches(filters.appQ, [a.name, a.email, a.company || "", a.about, industryName(a.industry_id)]);
+        return matches(filters.appQ, [a.name, a.email, a.company || "", a.about, (industryName(a.industry_id) || (a.industry_other ? "Other: " + a.industry_other : ""))]);
       });
       fill(listEl, shown.length ? shown.map(function (a) {
         return h("li", null, h("a", { class: "row", href: "#applications/" + a.id, "aria-current": a.id === id ? "true" : null },
           h("span", { class: "main" }, h("span", { class: "t" }, a.name + (a.company ? " · " + a.company : ""), a.status === "new" ? h("span", { class: "badge", text: "New" }) : null),
-            h("span", { class: "s", text: [APP_LABEL[a.kind], industryName(a.industry_id), fmtDate(a.created_at)].filter(Boolean).join(" · ") }))));
+            h("span", { class: "s", text: [APP_LABEL[a.kind], (industryName(a.industry_id) || (a.industry_other ? "Other: " + a.industry_other : "")), fmtDate(a.created_at)].filter(Boolean).join(" · ") }))));
       }) : h("li", { class: "empty", text: all.length ? "Nothing matches." : "No applications yet. They arrive here from the Apply page on the website." }));
     }
     function chipRow(key, opts, label) {
@@ -878,7 +878,7 @@
     var site = a.website ? h("a", { href: a.website, target: "_blank", rel: "noopener", text: a.website.replace(/^https?:\/\//, "") }) : null;
     return [h("h2", { text: a.name }), h("p", { class: "hint", text: APP_LABEL[a.kind] + " application · " + fmtDate(a.created_at, true) }),
       h("div", { class: "facts" }, fact("Email", mail), fact(a.kind === "partner" ? "Firm" : "Company", a.company ? h("span", { text: a.company }) : null), fact("Website", site),
-        fact("Industry", a.industry_id ? h("span", { text: industryName(a.industry_id) }) : null)),
+        fact("Industry", a.industry_id || a.industry_other ? h("span", { text: (industryName(a.industry_id) || (a.industry_other ? "Other: " + a.industry_other : "")) }) : null)),
       h("h3", { text: a.kind === "partner" ? "How they’d like to work with founders" : "What they’re building" }), h("p", { class: "prose", text: a.about }), form];
   }
 

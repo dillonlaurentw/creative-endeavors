@@ -31,7 +31,7 @@ function rpc(fn, a) {
   if (fn === 'ce_is_admin') return true;
   if (fn === 'ce_apply') {
     const ind = db.ce_industries.find(x => x.slug === a.p_industry && x.published);
-    const row = { id: uid(), kind: a.p_kind, industry_id: ind ? ind.id : null, name: a.p_name, email: a.p_email, company: a.p_company || null, website: a.p_website || null, about: a.p_about, status: 'new', notes: null, created_at: new Date().toISOString() };
+    const row = { id: uid(), kind: a.p_kind, industry_id: ind ? ind.id : null, industry_other: ind ? null : (a.p_industry_other || null), name: a.p_name, email: a.p_email, company: a.p_company || null, website: a.p_website || null, about: a.p_about, status: 'new', notes: null, created_at: new Date().toISOString() };
     db.ce_applications.push(row); return row.id;
   }
   if (fn === 'ce_connect_event') {
@@ -300,6 +300,10 @@ async function handle(route) {
   ok(db.ce_applications.length === 1 && db.ce_applications[0].industry_id === music.id, 'application arrives with its industry');
   db.ce_applications.push({ id: uid(), kind: 'fund', industry_id: db.ce_industries[1].id, name: 'Jordan Ellis', email: 'jordan@example.com', company: 'Framewise', website: null, about: 'Pre-visualization for indie film crews.', status: 'new', notes: null, created_at: new Date().toISOString() });
   db.ce_applications.push({ id: uid(), kind: 'partner', industry_id: db.ce_industries[2].id, name: 'Priya Shah', email: 'priya@example.com', company: 'Arcfield Games', website: null, about: 'We’d like to give founders early access to our engine team.', status: 'new', notes: null, created_at: new Date().toISOString() });
+  await ap.goto('http://localhost:8766/apply/?for=program&i=other'); await ap.waitForSelector('#other-wrap:not([hidden])');
+  await ap.fill('#industry-other', 'Sports media'); await ap.fill('#name', 'Lee Park'); await ap.fill('#email', 'lee@example.com');
+  await ap.fill('#about', 'Highlights tooling for leagues.'); await ap.click('#send'); await ap.waitForSelector('text=We’ve got it');
+  ok(db.ce_applications.some(x => x.name === 'Lee Park' && x.industry_other === 'Sports media' && !x.industry_id), 'unlisted industry application');
   await ap.close();
   await go('#applications', 'text=Ava Brooks');
   await p.click('text=Ava Brooks'); await p.waitForSelector('#ap-status');
@@ -326,6 +330,7 @@ async function handle(route) {
   await pub.setViewportSize({ width: 1280, height: 900 });
   await pub.goto('http://localhost:8766/industries/industry/?i=music'); await pub.waitForSelector('text=Northside Records');
   ok(!(await pub.isVisible('.preview')), 'real data, no preview bar');
+  await pub.goto('http://localhost:8766/'); await pub.waitForSelector('.index .other'); ok(true, 'industries list offers Something else');
   await pub.screenshot({ path: S + '/pub-industry.png', fullPage: true });
 
   const real = errors.filter(e => !/fonts\.g|net::ERR|Failed to load resource/.test(e));

@@ -727,6 +727,9 @@ create table if not exists public.ce_applications (
   updated_at  timestamptz not null default now()
 );
 create index if not exists ce_applications_created on public.ce_applications (created_at desc);
+-- An industry we don't list yet, in the applicant's words.
+alter table public.ce_applications add column if not exists industry_other text
+  check (industry_other is null or length(industry_other) <= 200);
 
 -- The Fund's investors (LPs): admins only. Every investor should come from one
 -- of the industries; background says how.
@@ -773,8 +776,9 @@ grant select, insert, update, delete on public.ce_industries, public.ce_applicat
 
 -- Send an application from the website. Anyone can call it; it can only add a
 -- new application, never read one. At most 5 a day from the same email.
+drop function if exists public.ce_apply(text, text, text, text, text, text, text);
 create or replace function public.ce_apply(p_kind text, p_industry text, p_name text, p_email text,
-  p_company text, p_website text, p_about text)
+  p_company text, p_website text, p_about text, p_industry_other text default null)
 returns void
 language plpgsql
 security definer
@@ -789,10 +793,11 @@ begin
   if (select count(*) from public.ce_applications where lower(email) = lower(trim(p_email)) and created_at > now() - interval '1 day') >= 5 then
     raise exception 'Too many applications from this email today. Please try again tomorrow.';
   end if;
-  insert into public.ce_applications (kind, industry_id, name, email, company, website, about)
-  values (p_kind, v_industry, trim(p_name), lower(trim(p_email)), nullif(trim(coalesce(p_company, '')), ''),
+  insert into public.ce_applications (kind, industry_id, industry_other, name, email, company, website, about)
+  values (p_kind, v_industry, case when v_industry is null then nullif(left(trim(coalesce(p_industry_other, '')), 200), '') end,
+          trim(p_name), lower(trim(p_email)), nullif(trim(coalesce(p_company, '')), ''),
           nullif(trim(coalesce(p_website, '')), ''), trim(p_about));
 end;
 $$;
-revoke all on function public.ce_apply(text, text, text, text, text, text, text) from public;
-grant execute on function public.ce_apply(text, text, text, text, text, text, text) to anon, authenticated;
+revoke all on function public.ce_apply(text, text, text, text, text, text, text, text) from public;
+grant execute on function public.ce_apply(text, text, text, text, text, text, text, text) to anon, authenticated;

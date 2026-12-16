@@ -48,6 +48,7 @@ begin
   perform ce_apply('program', 'music', 'Ada Founder', ' Ada@Example.com ', 'Ada Co', 'https://ada.example', 'Building a tool for producers.');
   perform ce_apply('fund', null, 'Ben Founder', 'ben@example.com', null, '', 'Raising for a fashion platform.');
   perform ce_apply('partner', 'test-hidden', 'Cy Firm', 'cy@example.com', 'Cy Studios', null, 'We want to partner.');
+  perform ce_apply('program', 'other', 'Dee Founder', 'dee@example.com', null, null, 'A tool for sports media.', ' Sports media ');
   begin
     perform ce_apply('grant', null, 'x', 'x@example.com', null, null, 'x');
     assert false, 'unknown kind allowed';
@@ -111,7 +112,9 @@ select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-1111111
 do $$
 declare r record;
 begin
-  assert (select count(*) from ce_applications) = 7, 'admin sees all applications';
+  assert (select count(*) from ce_applications) = 8, 'admin sees all applications';
+  assert (select industry_other from ce_applications where email = 'dee@example.com') = 'Sports media', 'unlisted industry kept';
+  assert (select industry_other from ce_applications where email = 'ada@example.com' and industry_id is not null) is null, 'no other text for a listed industry';
   select * into r from ce_applications where name = 'Ada Founder';
   assert r.email = 'ada@example.com' and r.status = 'new' and r.industry_id = (select id from ce_industries where slug = 'music'), 'program application stored';
   select * into r from ce_applications where name = 'Ben Founder';

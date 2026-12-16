@@ -57,6 +57,8 @@ section { padding-block: clamp(56px, 9vw, 120px); }
   padding: clamp(14px, 2vw, 22px) var(--pad); margin-inline: calc(-1 * var(--pad)); }
 .index .big { font-size: clamp(32px, 6.4vw, 84px); line-height: 1; letter-spacing: -0.03em; font-weight: 500; }
 .index .meta { color: var(--muted); text-align: right; white-space: nowrap; font-size: 15px; }
+.index .other .big { color: var(--muted); }
+.index .other a:hover .big, .index .other a:focus-visible .big { color: var(--bg); }
 .index a:hover, .index a:focus-visible { background: var(--fg); color: var(--bg); outline: none; }
 .index a:hover .meta, .index a:focus-visible .meta { color: #bdbdbd; }
 .index a .big::after { content: " \2197"; font-size: .5em; vertical-align: .55em; opacity: 0; transition: opacity .15s ease; }
