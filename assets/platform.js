@@ -50,16 +50,19 @@
 
   function header() {
     var here = location.pathname;
-    var top = el("header", "top"), wrap = el("div", "wrap");
+    var top = el("header", "top");
     var name = el("p", "name"), home = el("a", "", "Creative Endeavors"); home.href = "/"; name.appendChild(home);
-    var nav = el("nav", "links"); nav.id = "links"; nav.setAttribute("aria-label", "Sections");
-    SECTIONS.forEach(function (s) { var a = el("a", "", s[1]); a.href = s[0]; if (here.indexOf(s[0]) === 0) a.setAttribute("aria-current", "page"); nav.appendChild(a); });
-    var dot = el("button", "dot"); dot.type = "button"; dot.setAttribute("aria-controls", "links"); dot.setAttribute("aria-expanded", "false"); dot.setAttribute("aria-label", "Open menu"); dot.appendChild(el("span"));
-    dot.addEventListener("click", function () {
-      var open = !nav.classList.contains("open"); nav.classList.toggle("open", open);
-      dot.setAttribute("aria-expanded", String(open)); dot.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-    });
-    wrap.append(name, nav, dot); top.appendChild(wrap);
+    var nav = el("div", "nav"), row = el("div", "nav-row");
+    var mail = el("a", "nav-email", EMAIL); mail.href = "mailto:" + EMAIL;
+    var dot = el("button", "dot"); dot.type = "button"; dot.setAttribute("aria-controls", "menu"); dot.setAttribute("aria-expanded", "false"); dot.setAttribute("aria-label", "Open menu"); dot.appendChild(el("span"));
+    var menu = el("nav", "menu"); menu.id = "menu"; menu.setAttribute("aria-label", "Sections"); menu.hidden = true;
+    SECTIONS.forEach(function (s) { var a = el("a", "", s[1]); a.href = s[0]; if (here.indexOf(s[0]) === 0) a.setAttribute("aria-current", "page"); menu.appendChild(a); });
+    var m2 = el("a", "menu-email", EMAIL); m2.href = "mailto:" + EMAIL; menu.appendChild(m2);
+    function set(open) { menu.hidden = !open; dot.setAttribute("aria-expanded", String(open)); dot.setAttribute("aria-label", open ? "Close menu" : "Open menu"); }
+    dot.addEventListener("click", function () { set(menu.hidden); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !menu.hidden) { set(false); dot.focus(); } });
+    document.addEventListener("click", function (e) { if (!menu.hidden && !nav.contains(e.target)) set(false); });
+    row.append(mail, dot); nav.append(row, menu); top.append(name, nav);
     document.body.prepend(top);
   }
   function sampleNote() {

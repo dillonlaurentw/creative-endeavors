@@ -10,7 +10,7 @@
   color-scheme: light;
 }
 * { box-sizing: border-box; min-width: 0; }
-html { scroll-padding-top: 80px; }
+html { scroll-padding-top: 24px; }
 body {
   margin: 0; background: var(--bg); color: var(--fg);
   font: 16px/1.55 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: clip;
@@ -21,20 +21,33 @@ a:focus-visible, button:focus-visible { outline: 1px solid currentColor; outline
 @media (min-width: 768px) { :root { --pad: max(32px, env(safe-area-inset-left, 0px)); } }
 @media (min-width: 1024px) { :root { --pad: max(48px, env(safe-area-inset-left, 0px)); } }
 
-/* Header: name left, sections right. On a phone the sections fold into the dot. */
-.top { position: sticky; top: 0; z-index: 5; background: var(--bg); }
-.top .wrap { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 64px; }
-.name { margin: 0; font-weight: 500; }
-.links { display: flex; gap: 24px; }
-.links a:hover, .links a[aria-current] { color: var(--muted); }
-.dot { display: none; margin: -8px; padding: 8px; border: 0; background: none; cursor: pointer; line-height: 0; }
-.dot span { display: block; width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--fg); background: var(--fg); }
+/* Header, as on the rest of the site: name top-left, email and the dot top-right.
+   The dot opens the sections, lined up under the email. On a phone the email
+   moves into the list. */
+.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
+  padding: 32px var(--pad) 0; font-size: 15px; line-height: 1.5; }
+@media (min-width: 1024px) { .top { padding-top: 40px; font-size: 16px; } }
+@media (max-width: 480px) { .top { padding-top: 24px; } }
+.name { margin: 0; font-weight: 500; white-space: nowrap; }
+.top a:hover, .top a:focus-visible { color: var(--muted); }
+.nav { position: relative; display: flex; flex-direction: column; align-items: flex-end; }
+.nav-row { display: flex; align-items: center; gap: 16px; min-height: 1.5em; white-space: nowrap; }
+.dot { margin: -8px; padding: 8px; border: 0; background: none; cursor: pointer; line-height: 0; }
+.dot span { display: block; width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--fg); background: var(--fg); transition: background .15s ease, opacity .15s ease; }
 .dot[aria-expanded="true"] span { background: transparent; }
-@media (max-width: 760px) {
-  .dot { display: block; }
-  .links { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; gap: 10px;
-    padding: 8px var(--pad) 24px; background: var(--bg); border-bottom: 1px solid var(--line); font-size: 20px; }
-  .links.open { display: flex; }
+.dot:hover span { opacity: .6; }
+.dot:focus-visible { outline: 1px solid var(--fg); outline-offset: -2px; border-radius: 50%; }
+.menu { position: absolute; top: 100%; right: 26px; z-index: 5; display: flex; flex-direction: column; align-items: flex-end; gap: 4px;
+  margin-top: 8px; background: var(--bg); white-space: nowrap; animation: menu-in .2s ease; }
+.menu[hidden] { display: none; }
+.menu a[aria-current] { color: var(--muted); }
+.menu .menu-email { display: none; }
+@keyframes menu-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .menu { animation: none; } }
+@media (max-width: 639px) {
+  .nav-email { display: none; }
+  .menu { position: static; margin-top: 16px; gap: 6px; }
+  .menu .menu-email { display: block; margin-top: 24px; color: var(--muted); }
 }
 
 /* Type */
