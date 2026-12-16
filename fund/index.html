@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#111111">
 <meta name="description" content="The Creative Endeavors Fund invests in founders building for film and TV, music, fashion, gaming, advertising, branding and design.">
 <meta property="og:title" content="Fund · Creative Endeavors">
@@ -17,18 +17,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=9">
+<link rel="stylesheet" href="/assets/site.css?v=10">
 </head>
 <body class="dark">
 <main>
-  <section>
-    <div class="wrap hero">
-      <h1>The Creative Endeavors Fund.</h1>
-      <p class="sub">Investing in founders building for film and TV, music, fashion, gaming, advertising, branding and design. You don’t need to be in a program to apply.</p>
-      <div class="actions"><a class="btn" href="/apply/?for=fund">Apply to the Fund</a></div>
-    </div>
+  <section class="wrap hero">
+    <p class="kicker">Fund</p>
+    <h1>The Creative Endeavors Fund.</h1>
+    <p class="sub">Investing in founders building for film and TV, music, fashion, gaming, advertising, branding and design. Backed entirely by people from those industries.</p>
+    <div class="actions"><a class="btn solid" href="/apply/?for=fund">Apply to the Fund</a><a class="btn" href="#invest">Invest with us</a></div>
   </section>
-  <section class="wrap">
+
+  <section class="wrap rule">
     <h2>What it backs</h2>
     <div class="steps">
       <div><h3>Products</h3><p>What people in these industries use every day.</p></div>
@@ -36,27 +36,56 @@
       <div><h3>Platforms</h3><p>Where creative work gets shared, sold and seen.</p></div>
     </div>
   </section>
-  <section class="wrap rule" style="padding-top:48px">
+
+  <section class="wrap rule">
+    <h2>What we look for</h2>
+    <div class="steps">
+      <div><h3>Something being built</h3><p>A product, tool or platform. Not a service, a studio or a single project.</p></div>
+      <div><h3>Built for an industry</h3><p>You know who it’s for, and you’re building it with the people in that industry.</p></div>
+      <div><h3>Early is fine</h3><p>No round, team or traction required. Tell us where it is now.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap rule">
+    <h2>How it works</h2>
+    <ol class="steps numbered">
+      <li><h3>Apply</h3><p>Tell us what you’re building and who’s building it.</p></li>
+      <li><h3>Talk</h3><p>A conversation about where it’s going.</p></li>
+      <li><h3>Build</h3><p>Investment, plus the partners and introductions around it.</p></li>
+    </ol>
+  </section>
+
+  <section class="wrap rule" id="invest">
     <div class="two">
       <div>
         <p class="kicker">Who’s behind it</p>
         <h2>Backed by people from these industries.</h2>
       </div>
-      <p class="sub" style="margin-top:0">Every investor in the Fund comes from film and TV, music, fashion, gaming, advertising, branding or design. People who care about these spaces, backing the people building what’s next in them.</p>
+      <div>
+        <p class="sub" style="margin-top:0">Every investor in the Fund comes from film and TV, music, fashion, gaming, advertising, branding or design. People who care about these spaces, backing the people building what’s next in them.</p>
+        <p class="muted">Work in one of these industries and want to invest alongside us?</p>
+        <div class="actions" style="margin-top:20px"><a class="btn" href="mailto:hello@creativeendeavors.xyz?subject=Investing%20in%20the%20Fund">Talk to us about investing</a></div>
+      </div>
     </div>
   </section>
-  <section class="wrap rule" style="padding-top:48px">
-    <h2>How it works</h2>
-    <div class="steps">
-      <div><h3>Apply</h3><p>Tell us what you’re building and who’s building it.</p></div>
-      <div><h3>Talk</h3><p>A conversation about where it’s going.</p></div>
-      <div><h3>Build</h3><p>Investment, plus the partners and introductions around it.</p></div>
+
+  <section class="wrap rule">
+    <h2>Questions</h2>
+    <div class="faq">
+      <details><summary>Do I need to be in a program?</summary><p>No. Programs and the Fund are separate. Apply to one, or both.</p></details>
+      <details><summary>What if my industry isn’t listed?</summary><p>Apply anyway and tell us which industry you’re building for.</p></details>
+      <details><summary>What happens after I apply?</summary><p>We read every application and reply by email. If it’s a fit, we set up a conversation.</p></details>
+      <details><summary>When are terms shared?</summary><p>With the first round.</p></details>
     </div>
-    <p class="muted" style="margin-top:40px">No program required. Terms are shared with the first round.</p>
+  </section>
+
+  <section class="wrap rule">
+    <h2>Building something?</h2>
+    <div class="actions"><a class="btn solid" href="/apply/?for=fund">Apply to the Fund</a></div>
   </section>
 </main>
 <script src="/assets/ce.js?v=2"></script>
-<script src="/assets/platform.js?v=7"></script>
+<script src="/assets/platform.js?v=8"></script>
 
 </body>
 </html>

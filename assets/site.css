@@ -1,4 +1,4 @@
-/* Creative Endeavors: shared look for the platform pages (home, industries, cohorts, fund).
+/* Creative Endeavors: shared look for the platform pages (home, industries, fund, apply).
    White page, black type, one sans (Instrument Sans). Black bands for the Fund. */
 :root {
   --bg: #ffffff;
@@ -58,6 +58,7 @@ h2 { margin: 0 0 20px; font-weight: 500; font-size: clamp(24px, 2.6vw, 34px); li
 h3 { margin: 0; font-weight: 500; font-size: 20px; line-height: 1.25; }
 .sub { margin: 20px 0 0; max-width: 34rem; font-size: clamp(16px, 1.3vw, 18px); line-height: 1.45; text-wrap: pretty; }
 .muted { color: var(--muted); }
+[hidden] { display: none !important; }
 p { text-wrap: pretty; }
 
 section { padding-block: clamp(48px, 7vw, 96px); }
@@ -79,15 +80,28 @@ section { padding-block: clamp(48px, 7vw, 96px); }
 .index a:hover .big::after, .index a:focus-visible .big::after { opacity: 1; }
 @media (max-width: 600px) { .index a { grid-template-columns: 1fr; gap: 4px; } .index .meta { text-align: left; } }
 
-/* Three-up rows (how it works, partners, cohorts) */
+/* Three-up rows (how it works, partners) */
 .grid { display: grid; gap: 1px; padding: 1px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
 .grid > * { background: var(--bg); padding: 28px; outline: 1px solid var(--line); }
 .grid p { margin: 10px 0 0; }
 .steps { display: grid; gap: 32px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
 .steps p { margin: 10px 0 0; color: var(--muted); }
 .steps h3 { font-size: 20px; letter-spacing: -0.01em; }
+ol.steps { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+ol.steps li { counter-increment: step; }
+ol.steps li::before { content: "0" counter(step); display: block; margin-bottom: 10px; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
 
-/* Cohort cards */
+/* Questions: plain rows that open on click. */
+.faq { max-width: 52rem; border-top: 1px solid var(--line); }
+.faq details { border-bottom: 1px solid var(--line); }
+.faq summary { list-style: none; cursor: pointer; padding: 18px 0; font-size: 18px; display: flex; justify-content: space-between; gap: 16px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; color: var(--muted); }
+.faq details[open] summary::after { content: "\2212"; }
+.faq summary:hover { color: var(--muted); }
+.faq details p { margin: 0 0 20px; color: var(--muted); max-width: 40rem; }
+
+/* Program cards */
 .status { display: inline-block; margin-bottom: 14px; font-size: 14px; }
 .status::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; border: 1px solid var(--fg); vertical-align: 1px; }
 .status.open::before { background: var(--fg); }
@@ -101,7 +115,6 @@ section { padding-block: clamp(48px, 7vw, 96px); }
 .btn:hover { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
 
-/* Black band: the Fund */
 /* Black band */
 .band { background: var(--fg); color: var(--bg); }
 /* An all-black page (the Fund): the same page with the colours swapped. */
@@ -119,12 +132,10 @@ section { padding-block: clamp(48px, 7vw, 96px); }
 .offer .actions { margin-top: auto; padding-top: 32px; }
 .either { margin: 32px 0 0; color: var(--muted); }
 
-/* Filters on /cohorts/ */
-.filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 32px; }
+/* Pill filters (apply) */
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
 .filters button { font: inherit; font-size: 15px; padding: 8px 16px; min-height: 40px; border: 1px solid var(--fg); border-radius: 999px; background: var(--bg); color: var(--fg); cursor: pointer; }
 .filters button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
-
-/* Preview note: shown while the cohorts and partners are samples. */
 
 footer.foot { padding-block: 48px; color: var(--muted); font-size: 14px; }
 footer.foot .epigraph { max-width: 40rem; margin: 0 0 8px; font-style: italic; }
@@ -147,4 +158,5 @@ footer.foot p { margin: 0; }
 button.btn { font: inherit; font-weight: 500; cursor: pointer; }
 .msg { margin: 0; min-height: 1.5em; color: var(--muted); }
 .msg.bad { color: #b3261e; }
+.dark .msg.bad { color: #ff8a80; }
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }

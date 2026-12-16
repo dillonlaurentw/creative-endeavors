@@ -69,7 +69,7 @@
   }
 
   function industry(slug) { return data.filter(function (i) { return i.slug === slug; })[0]; }
-  function programText(s) { return s === "open" ? "program open" : s === "soon" ? "program opening soon" : ""; }
+  function programText(s) { return s === "open" ? "Program open" : s === "soon" ? "Program opening soon" : ""; }
 
   // The big list of industries, used on the homepage and /industries/.
   function renderIndex(ul) {

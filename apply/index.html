@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=9">
+<link rel="stylesheet" href="/assets/site.css?v=10">
 </head>
 <body>
 <main>
@@ -56,14 +56,14 @@
   </section>
 </main>
 <script src="/assets/ce.js?v=2"></script>
-<script src="/assets/platform.js?v=7"></script>
+<script src="/assets/platform.js?v=8"></script>
 <script>
 /* Applications go to the database through ce_apply() (supabase/setup.sql section 7)
    and show up in /manage/ → Applications. */
 (function () {
   var COPY = {
     program: { title: "Apply to a program.", intro: "Work directly with the leading firms and professionals in your industry.", company: "Company", about: "What are you building, and who is it for?", needsIndustry: true },
-    fund: { title: "Apply to the Fund.", intro: "Investing in founders building for creative industries. You don\u2019t need to be in a program to apply.", company: "Company", about: "What are you building, and where is it now?", needsIndustry: false },
+    fund: { title: "Apply to the Fund.", intro: "Tell us what you\u2019re building. You don\u2019t need to be in a program to apply.", company: "Company", about: "What are you building, and where is it now?", needsIndustry: false },
     partner: { title: "Become a partner.", intro: "For firms and industry professionals who want to work with the founders building for their industry.", company: "Firm", about: "How would you like to work with founders?", needsIndustry: false }
   };
   var q = new URLSearchParams(location.search);
@@ -73,6 +73,7 @@
   $("title").textContent = c.title; $("intro").textContent = c.intro;
   $("company-label").innerHTML = ""; $("company-label").append(c.company); if (kind !== "partner") { var em = document.createElement("em"); em.textContent = "(optional)"; $("company-label").append(" ", em); }
   $("about-label").textContent = c.about;
+  if (kind === "fund") { document.body.classList.add("dark"); document.querySelector('meta[name="theme-color"]').content = "#111111"; }
   [].forEach.call($("kinds").children, function (a) { a.setAttribute("aria-current", String(a.dataset.k === kind)); });
 
   CEP.ready.then(function (all) {
