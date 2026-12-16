@@ -208,4 +208,3 @@ dialog.flow::backdrop { background: var(--bg); }
 @keyframes flow-back { from { opacity: 0; transform: translateY(-24px); } to { opacity: 1; transform: none; } }
 @media (max-width: 600px) { .flow-hint { display: none; } .flow-stage { align-items: start; padding-top: 12vh; } }
 @media (prefers-reduced-motion: reduce) { .flow-step, .flow-step.back { animation: none; } .flow-bar span { transition: none; } }
-@media (max-width: 600px) { .foot-email { display: none; } }

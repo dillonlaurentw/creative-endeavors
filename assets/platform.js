@@ -65,9 +65,7 @@
   function footer() {
     var f = el("footer", "foot"), w = el("div", "wrap");
     w.appendChild(el("p", "epigraph", "“I can either spend my time designing the candle or I can spend my time designing the room that it sits in.” — Virgil Abloh"));
-    var c = el("p", ""); c.append("© 2026 Creative Endeavors");
-    var mw = el("span", "foot-email", " · "); // hidden on phones
-    var m = el("a", "", EMAIL); m.href = "mailto:" + EMAIL; mw.appendChild(m); c.appendChild(mw);
+    var c = el("p", "", "© 2026 Creative Endeavors");
     w.appendChild(c); f.appendChild(w);
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { document.body.appendChild(f); });
     else document.body.appendChild(f);
