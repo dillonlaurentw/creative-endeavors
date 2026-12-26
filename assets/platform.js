@@ -366,7 +366,7 @@
       }
       box.appendChild(control);
       var isLast = i === list.length - 1;
-      var go = el("button", "btn solid flow-ok", reviewing ? "Back to review" : isLast ? "Review" : "OK"); go.type = "submit";
+      var go = el("button", "btn solid flow-ok", reviewing ? "Back to review" : isLast ? "Review" : "Next"); go.type = "submit";
       var hint = el("span", "flow-hint", st.type === "area" ? "Enter ↵ to continue · Shift + Enter for a new line" : "press Enter ↵");
       if (!(st.type === "one" && !isLast && !reviewing)) box.appendChild(row(go, hint));
       box.appendChild(msg);
