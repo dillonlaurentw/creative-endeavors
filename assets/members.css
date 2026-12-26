@@ -1,0 +1,14 @@
+/* The members' pages (sign-in, introductions, partners) are a separate app. This sheet loads after
+   the app's own and gives them the look of the rest of the site: small spaced capitals for the
+   header, titles and footer, a narrow centred column. */
+#root > div { font-family: "Instrument Sans", "Helvetica Neue", Helvetica, Arial, sans-serif !important; }
+#root header { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
+#root header a.font-medium { font-weight: 400; }
+#root #ce-menu { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
+#root main { max-width: 440px !important; }
+#root main > h1:first-child { margin-top: 0; font-size: 12px !important; line-height: 1.6 !important; letter-spacing: .12em !important; text-transform: uppercase; font-weight: 500; }
+#root main > h1:first-child + p { color: #6e6e6e; }
+#root main p.font-medium, #root main h2 { font-size: 12px !important; letter-spacing: .12em; text-transform: uppercase; }
+#root footer { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+#root footer p.italic { font-size: 13px; letter-spacing: 0; text-transform: none; }
+#root footer > * { max-width: 440px; margin-left: auto; margin-right: auto; }

@@ -256,7 +256,7 @@ async function handle(route) {
   const pub = await ctx.newPage(); pub.on('pageerror', e => errors.push('public: ' + e.message));
   await pub.setViewportSize({ width: 1280, height: 900 });
   await pub.goto('http://localhost:8766/'); await pub.waitForFunction(() => document.querySelector('h1').textContent.includes('creative people')); ok(true, 'home shows edited headline');
-  await pub.goto('http://localhost:8766/events/'); await pub.waitForSelector('#past img');
+  await pub.goto('http://localhost:8766/events/'); await pub.waitForSelector('#past .trk'); await pub.click('#past .trk >> nth=0'); await pub.waitForSelector('#past img');
   ok(!(await pub.isVisible('text=Founders Dinner')), 'draft not public');
   await pub.screenshot({ path: S + '/pub-events.png', fullPage: true });
   await pub.click('text=Read the story'); await pub.waitForSelector('.story');
