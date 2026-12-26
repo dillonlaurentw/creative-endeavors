@@ -134,7 +134,7 @@
   // A cover square. top: [left, right] small labels; title: the big name at the foot.
   function cover(o) {
     var c = el("div", "cover" + (o.light ? " light" : ""));
-    var top = el("div", "cover-top"); top.append(el("span", "", o.top[0]), el("span", "", o.top[1]));
+    var top = el("div", "cover-top"); top.append(el("span"), el("span", "", o.top[1])); // the name is already at the top of the page
     c.append(top, el("span", "cover-title", o.title));
     return c;
   }
