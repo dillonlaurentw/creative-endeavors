@@ -17,59 +17,66 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=18">
+<link rel="stylesheet" href="/assets/site.css?v=19">
 </head>
-<body>
+<body class="caps">
 <script src="/assets/ce.js?v=3"></script>
-<script src="/assets/platform.js?v=16"></script>
-<main id="page">
-  <section class="hero wrap">
-    <p class="kicker"><a href="/industries/">Industries</a></p>
-    <h1 id="name">&nbsp;</h1>
-    <p class="sub" id="line">&nbsp;</p>
-  </section>
-  <section class="wrap rule" style="padding-top:48px" id="program-section">
-    <h2>Program</h2>
-    <div class="grid" id="program"></div>
-    <p class="muted" id="program-none" hidden></p>
-  </section>
-  <section class="wrap" style="padding-top:0" id="partners-section">
-    <h2>Partners</h2>
-    <div class="grid" id="partners"></div>
-    <p class="muted" id="partners-none" hidden></p>
-    <div class="actions"><a class="btn" id="partner-cta" href="/#partner">Partner with us</a></div>
-  </section>
-  <section class="wrap" id="missing" hidden>
-    <p class="muted" style="margin:0">That industry isn’t here. <a class="text-link" href="/industries/">See all industries</a></p>
-  </section>
+<script src="/assets/platform.js?v=17"></script>
+<main class="record" id="page">
+  <div id="cover"></div>
+  <h1 id="name">&nbsp;</h1>
+  <p class="note" id="line">&nbsp;</p>
+  <ol id="tracks"></ol>
+  <p class="also" id="also-label">Also on Creative Endeavors</p>
+  <p class="also-links" id="also"></p>
+  <p class="note" id="missing" hidden style="margin-top:24px">That industry isn’t here. <a class="plain" style="margin:0" href="/industries/">See all industries</a></p>
 </main>
 <script>
 (function () {
   var slug = new URLSearchParams(location.search).get("i");
-  var $ = function (id) { return document.getElementById(id); };
-  var partnerOpts = { kind: "partner", hash: "partner" };
-  CEP.opener($("partner-cta"), partnerOpts);
+  var $ = function (id) { return document.getElementById(id); }, el = CEP.el;
   // Runs at once, and again only if the database has something newer. Draws the whole page each time.
   function draw(all, settled) {
     var i = slug ? CEP.industry(slug) : all[0];
-    var found = !!i;
+    var found = !!i, n = all.indexOf(i) + 1;
     // An industry the saved list doesn't know yet: wait for the database before saying it's missing.
     $("page").style.visibility = found || settled ? "" : "hidden";
-    $("program-section").hidden = $("partners-section").hidden = !found;
+    ["tracks", "also-label", "also"].forEach(function (id) { $(id).hidden = !found; });
     $("missing").hidden = found || !settled;
-    if (!found) { if (settled) { $("name").textContent = "Not found"; $("line").textContent = ""; document.title = "Not found \u00b7 Creative Endeavors"; } return; }
+    if (!found) {
+      $("cover").replaceChildren(CEP.cover({ top: ["Creative Endeavors", ""], title: "Not found" }));
+      $("name").textContent = "Not found"; $("line").textContent = "";
+      if (settled) document.title = "Not found \u00b7 Creative Endeavors";
+      return;
+    }
     document.title = i.name + " \u00b7 Creative Endeavors";
+    $("cover").replaceChildren(CEP.cover({ top: ["Creative Endeavors", "Vol. " + String(n).padStart(2, "0")], title: i.name }));
     $("name").textContent = i.name;
     $("line").textContent = i.line;
-    var closed = i.program.status === "closed";
-    $("program").replaceChildren(); $("program").hidden = closed;
-    $("program-none").hidden = !closed; $("program-none").textContent = "No program open in " + i.name + " right now.";
-    if (!closed) $("program").appendChild(CEP.programCard(i));
-    $("partners").replaceChildren(); $("partners").hidden = !i.partners.length;
-    i.partners.forEach(function (x) { $("partners").appendChild(CEP.partnerCard(x)); });
-    $("partners-none").hidden = !!i.partners.length; $("partners-none").textContent = "Partners in " + i.name + " are announced soon.";
-    $("partner-cta").href = CEP.applyUrl("partner", i.slug);
-    partnerOpts.industry = i.slug; partnerOpts.title = "Partner application \u00b7 " + i.name;
+
+    var st = i.program.status, open = st === "open", closed = st === "closed";
+    var apply = { kind: "program", industry: i.slug, hash: "apply", title: i.name + " program" + (open ? "" : " \u00b7 applying early") };
+    var partnerBody = i.partners.length
+      ? i.partners.map(function (p) {
+          var d = el("p", "credit"); d.append(el("span", "", p.name || p.kind), el("span", "", p.name ? (p.kind || "") : ""));
+          return p.offers ? [d, el("p", "", p.offers)] : [d];
+        }).reduce(function (a, b) { return a.concat(b); }, [])
+      : ["Firms and professionals in " + i.name + " who work directly with the founders here. Announced soon."];
+    var tracks = [
+      { name: "The program", time: open ? "Open" : closed ? "Closed" : "Soon",
+        body: closed ? "No program open in " + i.name + " right now." : (i.program.about || "Work directly with leading firms and professionals in " + i.name + "."),
+        cta: closed ? null : { text: open ? "Apply" : "Apply early", apply: apply } },
+      { name: "Who it\u2019s for", body: i.line },
+      { name: "Partners", time: i.partners.length ? String(i.partners.length) : "Announced soon", body: partnerBody,
+        cta: { text: "Become a partner", apply: { kind: "partner", industry: i.slug, hash: "partner", title: "Partner application \u00b7 " + i.name } } }
+    ];
+    if (!closed) tracks.push({ name: "Apply", body: "A few questions, one at a time. It takes about three minutes.", cta: { text: "Start your application", apply: { kind: "program", industry: i.slug, title: apply.title } } });
+    CEP.tracklist($("tracks"), tracks, 0);
+
+    var links = all.filter(function (x) { return x !== i; }).map(function (x) { var a = el("a", "", x.name); a.href = "/industries/industry/?i=" + encodeURIComponent(x.slug); return a; });
+    var f = el("a", "", "Fund"); f.href = "/fund/"; links.push(f);
+    $("also").replaceChildren();
+    links.forEach(function (a, k) { if (k) $("also").append(" \u00b7 "); $("also").appendChild(a); });
   }
   draw.waitsForData = true; // also hear when the database has answered, even if nothing changed
   CEP.live(draw);

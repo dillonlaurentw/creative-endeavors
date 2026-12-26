@@ -63,6 +63,7 @@
   }
 
   function footer() {
+    if (document.body.classList.contains("void")) return;
     var f = el("footer", "foot"), w = el("div", "wrap");
     w.appendChild(el("p", "epigraph", "“I can either spend my time designing the candle or I can spend my time designing the room that it sits in.” — Virgil Abloh"));
     var c = el("p", "", "© 2026 Creative Endeavors");
@@ -124,6 +125,57 @@
     if (p.name && p.kind) d.appendChild(el("p", "tag", p.kind));
     if (p.offers) d.appendChild(el("p", "muted", p.offers));
     return d;
+  }
+
+  /* ---------- Tracklists ----------
+     Inside pages read like the back of a record: a cover square, a title, then numbered tracks.
+     A track opens in place to show a few lines and, often, a link or an application. */
+
+  // A cover square. top: [left, right] small labels; title: the big name at the foot.
+  function cover(o) {
+    var c = el("div", "cover" + (o.light ? " light" : ""));
+    var top = el("div", "cover-top"); top.append(el("span", "", o.top[0]), el("span", "", o.top[1]));
+    c.append(top, el("span", "cover-title", o.title));
+    return c;
+  }
+
+  /* tracks: [{ name, time, body, cta, href }]. body: text, or a node, or a list of them.
+     cta: { text, apply: openApply options } or { text, href }. href on a track makes the
+     whole row a link instead of opening. open: which track starts open (-1 for none). */
+  var tlCount = 0;
+  function tracklist(ol, tracks, open) {
+    ol.replaceChildren(); ol.classList.add("tl");
+    var rows = [];
+    tracks.forEach(function (t, k) {
+      var li = el("li"), id = "trk-" + (++tlCount);
+      var row = el(t.href ? "a" : "button", "trk");
+      if (t.href) row.href = t.href; else { row.type = "button"; row.setAttribute("aria-controls", id); }
+      row.append(el("span", "trk-n", String(k + 1).padStart(2, "0")), el("span", "trk-t", t.name), el("span", "trk-time", t.time || ""));
+      li.appendChild(row);
+      if (t.onclick) row.addEventListener("click", t.onclick);
+      if (!t.href && !t.onclick) {
+        var body = el("div", "trk-body"); body.id = id;
+        [].concat(t.body || []).forEach(function (b) { body.appendChild(typeof b === "string" ? el("p", "", b) : b); });
+        if (t.cta) {
+          var a = el("a", "trk-cta", t.cta.text); a.href = t.cta.href || (t.cta.apply ? applyUrl(t.cta.apply.kind, t.cta.apply.industry) : "#");
+          if (t.cta.apply) opener(a, t.cta.apply);
+          body.appendChild(a);
+        }
+        li.appendChild(body);
+        row.addEventListener("click", function () { set(rows[k].hidden ? k : -1); });
+        rows.push(body);
+      } else rows.push(null);
+      ol.appendChild(li);
+    });
+    function set(n) {
+      rows.forEach(function (b, k) {
+        if (!b) return;
+        b.hidden = k !== n;
+        b.previousSibling.setAttribute("aria-expanded", String(k === n));
+      });
+    }
+    set(open == null ? 0 : open);
+    return { open: set };
   }
 
   /* ---------- Applications ----------
@@ -375,6 +427,6 @@
   header(); footer();
   var ready = Promise.resolve(data);
 
-  window.CEP = { ready: ready, live: live, settled: function () { return settled; }, email: EMAIL, industry: industry, renderIndex: renderIndex, programCard: programCard,
+  window.CEP = { cover: cover, tracklist: tracklist, ready: ready, live: live, settled: function () { return settled; }, email: EMAIL, industry: industry, renderIndex: renderIndex, programCard: programCard,
     partnerCard: partnerCard, applyUrl: applyUrl, openApply: openApply, opener: opener, el: el, all: function () { return data; } };
 })();

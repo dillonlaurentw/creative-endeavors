@@ -17,82 +17,41 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=18">
+<link rel="stylesheet" href="/assets/site.css?v=19">
 </head>
-<body class="dark">
+<body class="dark caps">
 <script src="/assets/ce.js?v=3"></script>
-<script src="/assets/platform.js?v=16"></script>
-<main>
-  <section class="wrap hero">
-    <p class="kicker">Fund</p>
-    <h1>The Creative Endeavors Fund.</h1>
-    <p class="sub">Investing in founders building for film and TV, music, fashion, gaming, advertising, branding and design. Backed entirely by people from those industries.</p>
-    <div class="actions"><a class="btn solid open-fund" href="/fund/#apply">Apply to the Fund</a><a class="btn open-invest" href="/fund/#invest">Invest with us</a></div>
-  </section>
+<script src="/assets/platform.js?v=17"></script>
+<main class="record">
+  <div id="cover"></div>
+  <h1>The Creative Endeavors Fund</h1>
+  <p class="note">Investing in founders building for creative industries</p>
+  <ol id="tracks"></ol>
 
-  <section class="wrap rule">
-    <h2>What it backs</h2>
-    <div class="steps">
-      <div><h3>Products</h3><p>What people in these industries use every day.</p></div>
-      <div><h3>Tools</h3><p>What creative work gets made with.</p></div>
-      <div><h3>Platforms</h3><p>Where creative work gets shared, sold and seen.</p></div>
-    </div>
-  </section>
-
-  <section class="wrap rule">
-    <h2>What we look for</h2>
-    <div class="steps">
-      <div><h3>Something being built</h3><p>A product, tool or platform. Not a service, a studio or a single project.</p></div>
-      <div><h3>Built for an industry</h3><p>You know who it’s for, and you’re building it with the people in that industry.</p></div>
-      <div><h3>Early is fine</h3><p>No round, team or traction required. Tell us where it is now.</p></div>
-    </div>
-  </section>
-
-  <section class="wrap rule">
-    <h2>How it works</h2>
-    <ol class="steps numbered">
-      <li><h3>Apply</h3><p>Tell us what you’re building and who’s building it.</p></li>
-      <li><h3>Talk</h3><p>A conversation about where it’s going.</p></li>
-      <li><h3>Build</h3><p>Investment, plus the partners and introductions around it.</p></li>
-    </ol>
-  </section>
-
-  <section class="wrap rule" id="invest">
-    <div class="two">
-      <div>
-        <p class="kicker">Who’s behind it</p>
-        <h2>Backed by people from these industries.</h2>
-      </div>
-      <div>
-        <p class="sub" style="margin-top:0">Every investor in the Fund comes from film and TV, music, fashion, gaming, advertising, branding or design. People who care about these spaces, backing the people building what’s next in them.</p>
-        <p class="muted">Work in one of these industries and want to invest alongside us?</p>
-        <div class="actions" style="margin-top:20px"><a class="btn open-invest" href="/fund/#invest">Invest with us</a></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="wrap rule">
-    <h2>Questions</h2>
-    <div class="faq">
-      <details><summary>Do I need to be in a program?</summary><p>No. Programs and the Fund are separate. Apply to one, or both.</p></details>
-      <details><summary>What if my industry isn’t listed?</summary><p>Apply anyway and tell us which industry you’re building for.</p></details>
-      <details><summary>What happens after I apply?</summary><p>We read every application and reply by email. If it’s a fit, we set up a conversation.</p></details>
-      <details><summary>When are terms shared?</summary><p>With the first round.</p></details>
-    </div>
-  </section>
-
-  <section class="wrap rule">
-    <h2>Building something?</h2>
-    <p class="muted" style="margin:0;max-width:30rem">Tell us what it is. No program, deck or round required. It takes about three minutes.</p>
-    <div class="actions"><a class="btn solid open-fund" href="/fund/#apply">Apply to the Fund</a></div>
-  </section>
+  <h2 id="invest">Credits</h2>
+  <p class="note" style="margin-bottom:24px">Every investor in the Fund comes from these industries</p>
+  <dl class="credits" id="credits"></dl>
+  <a class="plain open-invest" href="/fund/#invest">Invest with us</a>
 </main>
 <script>
-CEP.ready.then(function () {
-  document.querySelectorAll(".open-fund").forEach(function (b, n) { CEP.opener(b, { kind: "fund", hash: n ? null : "apply" }); });
-  document.querySelectorAll(".open-invest").forEach(function (b, n) { CEP.opener(b, { kind: "investor", hash: n ? null : "invest" }); });
-});
+(function () {
+  var el = CEP.el;
+  document.getElementById("cover").appendChild(CEP.cover({ top: ["Creative Endeavors", "Fund I"], title: "The Fund", light: true }));
+  function lines(pairs) { return pairs.map(function (p) { var d = el("p"); var b = el("strong", "", p[0]); b.style.fontWeight = "500"; d.append(b, " \u2014 " + p[1]); return d; }); }
+  CEP.tracklist(document.getElementById("tracks"), [
+    { name: "What it backs", body: lines([["Products", "What people in these industries use every day."], ["Tools", "What creative work gets made with."], ["Platforms", "Where creative work gets shared, sold and seen."]]) },
+    { name: "What we look for", body: lines([["Something being built", "A product, tool or platform. Not a service, a studio or a single project."], ["Built for an industry", "You know who it\u2019s for, and you\u2019re building it with the people in that industry."], ["Early is fine", "No round, team or traction required. Tell us where it is now."]]) },
+    { name: "How it works", body: lines([["01 Apply", "Tell us what you\u2019re building and who\u2019s building it."], ["02 Talk", "A conversation about where it\u2019s going."], ["03 Build", "Investment, plus the partners and introductions around it."]]) },
+    { name: "Questions", body: lines([["Do I need to be in a program?", "No. Programs and the Fund are separate. Apply to one, or both."], ["What if my industry isn\u2019t listed?", "Apply anyway and tell us which industry you\u2019re building for."], ["What happens after I apply?", "We read every application and reply by email. If it\u2019s a fit, we set up a conversation."], ["When are terms shared?", "With the first round."]]) },
+    { name: "Apply to the Fund", time: "Open", body: "Tell us what it is. No program, deck or round required. It takes about three minutes.",
+      cta: { text: "Start your application", apply: { kind: "fund", hash: "apply" } } }
+  ], 0);
+  CEP.live(function (all) {
+    var dl = document.getElementById("credits"); dl.replaceChildren();
+    all.forEach(function (i) { dl.append(el("dt", "", i.name), el("dd", "", "To be announced")); });
+  });
+  CEP.ready.then(function () { document.querySelectorAll(".open-invest").forEach(function (b) { CEP.opener(b, { kind: "investor", hash: "invest" }); }); });
+})();
 </script>
-
 </body>
 </html>

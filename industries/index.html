@@ -17,19 +17,27 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=18">
+<link rel="stylesheet" href="/assets/site.css?v=19">
 </head>
-<body>
+<body class="caps">
 <script src="/assets/ce.js?v=3"></script>
-<script src="/assets/platform.js?v=16"></script>
-<main>
-  <section class="hero wrap">
-    <p class="kicker">Industries</p>
-    <h1>Pick your industry.</h1>
-    <p class="sub">Each one has its own program and its own partners.</p>
-  </section>
-  <div class="wrap" style="padding-bottom:96px"><ul class="index" id="index"></ul></div>
+<script src="/assets/platform.js?v=17"></script>
+<main class="record">
+  <div id="cover"></div>
+  <h1>Industries</h1>
+  <p class="note">Each one has its own program and its own partners</p>
+  <ol id="tracks"></ol>
 </main>
-<script>CEP.live(function () { CEP.renderIndex(document.getElementById("index")); });</script>
+<script>
+document.getElementById("cover").appendChild(CEP.cover({ top: ["Creative Endeavors", "Industries"], title: "Industries" }));
+CEP.live(function (all) {
+  var tracks = all.map(function (i) {
+    return { name: i.name, time: i.program.status === "open" ? "Open" : i.program.status === "closed" ? "" : "Soon", href: "/industries/industry/?i=" + encodeURIComponent(i.slug) };
+  });
+  tracks.push({ name: "Something else", time: "Apply", body: "Building for a creative industry we don\u2019t list yet? Apply anyway and tell us which.",
+    cta: { text: "Apply", apply: { kind: "program", industry: "other", hash: "other", title: "Program application" } } });
+  CEP.tracklist(document.getElementById("tracks"), tracks, -1);
+});
+</script>
 </body>
 </html>

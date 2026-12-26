@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light">
-<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
 <meta name="description" content="We connect founders with the firms and industry professionals shaping creative industries, and invest in the ones building what's next.">
 <meta property="og:title" content="Creative Endeavors">
 <meta property="og:description" content="We connect founders with the firms and industry professionals shaping creative industries, and invest in the ones building what's next.">
@@ -17,45 +17,68 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=18">
+<link rel="stylesheet" href="/assets/site.css?v=19">
 </head>
-<body>
+<body class="void caps">
 <script src="/assets/ce.js?v=3"></script>
-<script src="/assets/platform.js?v=16"></script>
+<script src="/assets/platform.js?v=17"></script>
 <main>
-  <section class="hero wrap">
-    <h1 data-content="home.headline">Building the future of creative industries.</h1>
-    <p class="sub" data-content="home.sub">We connect founders with the firms and industry professionals shaping creative industries, and invest in the ones building what’s next.</p>
+  <section class="void-stage" id="home">
+    <h1 data-content="home.headline">Building the future of creative industries</h1>
+    <ul class="void-list" id="list" aria-label="Industries"></ul>
   </section>
-  <div class="wrap"><ul class="index" id="index"></ul></div>
-
-  <section class="wrap">
-    <div class="offers">
-      <div class="offer">
-        <h2>Programs</h2>
-        <p>Founders work directly with the leading firms and professionals in their industry.</p>
-        <div class="actions"><a class="btn" id="open-program" href="/#program">Apply to a program</a></div>
-      </div>
-      <div class="offer">
-        <h2>Fund</h2>
-        <p>Investing in founders building for these industries, backed by people from them.</p>
-        <div class="actions"><a class="btn" id="open-fund" href="/#fund">Apply to the Fund</a><a class="text-link" href="/fund/">About the Fund</a></div>
-      </div>
-      <div class="offer">
-        <h2>Partners</h2>
-        <p>For firms and industry professionals who want to work with the founders building for their industry.</p>
-        <div class="actions"><a class="btn" id="open-partner" href="/#partner">Become a partner</a></div>
-      </div>
-    </div>
-    <p class="either">Programs and the Fund are separate. Do one, do both.</p>
+  <section class="void-stage void-open" id="open" hidden aria-live="polite">
+    <h2 id="open-name"></h2>
+    <p id="open-line"></p>
+    <div class="void-actions"><a class="go" id="open-go" href="/industries/">Enter</a><button type="button" id="back">Back</button></div>
   </section>
+  <footer class="void-foot">
+    <nav aria-label="More"><a href="/fund/">Fund</a><a href="/#partner" id="open-partner">Partners</a><a href="/events/">Events</a></nav>
+    <span>© 2026</span>
+  </footer>
 </main>
-<script>CE.applyContent && CE.applyContent();
-CEP.live(function () { CEP.renderIndex(document.getElementById("index")); });
-CEP.ready.then(function () {
-  CEP.opener(document.getElementById("open-program"), { kind: "program", hash: "program" });
-  CEP.opener(document.getElementById("open-fund"), { kind: "fund", hash: "fund" });
-  CEP.opener(document.getElementById("open-partner"), { kind: "partner", hash: "partner" });
-});</script>
+<script>
+CE.applyContent && CE.applyContent();
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var other = { slug: "other", name: "Something else", line: "Building for a creative industry we don\u2019t list yet? Apply anyway." };
+  var last = null;
+  function show(i, btn) {
+    last = btn;
+    document.body.classList.add("lit");
+    document.querySelector('meta[name="theme-color"]').content = "#ffffff";
+    $("home").hidden = true; $("open").hidden = false;
+    $("open-name").textContent = i.name; $("open-line").textContent = i.line;
+    var go = $("open-go"), fresh = go.cloneNode(false); go.replaceWith(fresh); go = fresh;
+    if (i.slug === "other") {
+      go.textContent = "Apply"; go.href = CEP.applyUrl("program", "other");
+      CEP.opener(go, { kind: "program", industry: "other", title: "Program application" });
+    } else { go.textContent = "Enter"; go.href = "/industries/industry/?i=" + encodeURIComponent(i.slug); }
+    go.focus();
+  }
+  function hide() {
+    document.body.classList.remove("lit");
+    document.querySelector('meta[name="theme-color"]').content = "#000000";
+    $("open").hidden = true; $("home").hidden = false;
+    if (last) last.focus();
+  }
+  $("back").addEventListener("click", hide);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("open").hidden && !document.querySelector("dialog[open]")) hide(); });
+  CEP.live(function (all) {
+    var ul = $("list"); ul.replaceChildren();
+    all.concat([other]).forEach(function (i) {
+      var li = document.createElement("li"), b = document.createElement("button");
+      b.type = "button"; b.textContent = i.name;
+      b.addEventListener("click", function () { show(i, b); });
+      li.appendChild(b); ul.appendChild(li);
+    });
+  });
+  CEP.opener($("open-partner"), { kind: "partner", hash: "partner" });
+  CEP.ready.then(function () {
+    // Old addresses for the homepage applications still open them.
+    if (location.hash === "#program" || location.hash === "#fund") CEP.openApply({ kind: location.hash.slice(1) });
+  });
+})();
+</script>
 </body>
 </html>

@@ -320,28 +320,31 @@ async function handle(route) {
   ok(db.ce_applications.some(x => x.name === 'Lee Park' && x.industry_other === 'Sports media' && !x.industry_id), 'unlisted industry application');
 
   // Partners apply from an industry page.
-  await ap.goto('http://localhost:8766/industries/industry/?i=gaming'); await ap.waitForSelector('#partner-cta');
-  await ap.click('#partner-cta');
+  await ap.goto('http://localhost:8766/industries/industry/?i=gaming'); await ap.waitForSelector('.trk');
+  await ap.click('.trk >> text=Partners'); await ap.click('text=Become a partner');
   await flow(ap, ['Priya Shah', 'priya@example.com', 'Arcfield Games', '', 'Head of partnerships', { choose: ['Mentorship', 'Pilots and projects'] }, 'We’d like to give founders early access to our engine team.']);
   ok(last().kind === 'partner' && last().industry_id === db.ce_industries.find(i => i.slug === 'gaming').id && last().answers['What could you offer founders?'] === 'Mentorship, Pilots and projects', 'partner applies from the industry page with what they offer');
   ok(ap.url().includes('/industries/industry/'), 'stays on the industry page');
 
   // The Fund page: the Fund application, and a separate one for investors.
-  await ap.goto('http://localhost:8766/fund/'); await ap.waitForSelector('.open-fund');
-  ok(await ap.locator('dialog.flow').count() === 0, 'Fund page shows buttons, not forms');
-  await ap.locator('.open-fund').first().click();
+  await ap.goto('http://localhost:8766/fund/'); await ap.waitForSelector('.trk');
+  ok(await ap.locator('dialog.flow').count() === 0, 'Fund page shows tracks, not forms');
+  await ap.click('.trk >> text=Apply to the Fund'); await ap.click('text=Start your application');
   await flow(ap, [{ choose: 'More than one' }, 'Noa Kim', 'noa@example.com', 'Royalty Desk', '', 'Rights management for indie musicians.', 'Noa (ex-label ops) and Eli (engineer).', { choose: 'Product, early users' }, '']);
   ok(last().kind === 'fund' && last().answers['Who’s building it?'] && !last().industry_id, 'fund application on the Fund page');
-  await ap.locator('.hero .open-invest').click();
+  await ap.locator('.open-invest').click();
   await flow(ap, [{ choose: 'Music' }, 'Rae Collins', 'rae@example.com', 'Collins Management', '', 'Artist manager', { choose: ['Investing', 'Introductions'] }, 'Fifteen years managing touring artists.']);
   ok(last().kind === 'investor' && last().industry_id === music.id, 'investor applies from the Fund page');
 
   // The homepage: each button opens its own application; the program one follows the industry picked.
-  await ap.goto('http://localhost:8766/'); await ap.waitForSelector('.index .other');
+  await ap.goto('http://localhost:8766/'); await ap.waitForSelector('#list >> text=Something else');
+  await ap.click('text=Music'); await ap.waitForSelector('#open-go:visible');
+  ok((await ap.getAttribute('#open-go', 'href')).includes('?i=music'), 'homepage: an industry leads into its page');
+  await ap.click('#back'); await ap.waitForSelector('#home:visible');
   await ap.click('#open-partner'); await ap.waitForSelector('dialog.flow');
   ok((await ap.textContent('.flow-title')) === 'Partner application', 'homepage opens the partner application');
   await ap.click('.flow-close'); await ap.waitForSelector('dialog.flow', { state: 'detached' });
-  await ap.click('#open-program'); await ap.waitForSelector('dialog.flow .flow-choice');
+  await ap.goto('about:blank'); await ap.goto('http://localhost:8766/#program'); await ap.waitForSelector('dialog.flow .flow-choice');
   await ap.locator('.flow-choice', { hasText: 'Gaming' }).click();
   for (const t of ['Kai', 'kai@example.com', '', '', 'Level design tools.']) { const b = await ap.textContent('.flow-num'); await ap.fill('.flow-input', t); await ap.press('.flow-input', 'Enter'); await ap.waitForFunction(x => document.querySelector('.flow-num').textContent !== x, b); }
   ok((await ap.textContent('.flow-q')).startsWith('Who in gaming is it for'), 'program question follows the industry picked');
@@ -376,9 +379,10 @@ async function handle(route) {
 
   // The public industry page shows the program and partner from the database.
   await pub.setViewportSize({ width: 1280, height: 900 });
-  await pub.goto('http://localhost:8766/industries/industry/?i=music'); await pub.waitForSelector('text=Northside Records');
-  ok(await pub.isVisible('text=Applications open'), 'industry page shows the program from the database');
-  await pub.goto('http://localhost:8766/'); await pub.waitForSelector('.index .other'); ok(true, 'industries list offers Something else');
+  await pub.goto('http://localhost:8766/industries/industry/?i=music'); await pub.waitForSelector('.trk-time >> text=Open');
+  await pub.click('.trk >> text=Partners'); await pub.waitForSelector('text=Northside Records');
+  ok(true, 'industry page shows the program and partners from the database');
+  await pub.goto('http://localhost:8766/'); await pub.waitForSelector('#list >> text=Something else'); ok(true, 'industries list offers Something else');
   await pub.screenshot({ path: S + '/pub-industry.png', fullPage: true });
 
   const real = errors.filter(e => !/fonts\.g|net::ERR|Failed to load resource/.test(e));

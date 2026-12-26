@@ -208,3 +208,73 @@ dialog.flow::backdrop { background: var(--bg); }
 @keyframes flow-back { from { opacity: 0; transform: translateY(-24px); } to { opacity: 1; transform: none; } }
 @media (max-width: 600px) { .flow-hint { display: none; } .flow-stage { align-items: start; padding-top: 12vh; } }
 @media (prefers-reduced-motion: reduce) { .flow-step, .flow-step.back { animation: none; } .flow-bar span { transition: none; } }
+
+/* ---------- Void and tracklists ----------
+   The homepage is Void: black, one small line in the middle, the industries under it, nothing else.
+   Inside pages are tracklists: a cover square, a title, numbered tracks that open in place.
+   Type is small capitals with wide spacing; reading text inside a track is ordinary. */
+.caps .top { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; font-weight: 400; }
+.caps .name { font-weight: 400; }
+.caps .menu { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; gap: 8px; }
+.caps footer.foot { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+.caps footer.foot .wrap { max-width: calc(440px + 2 * var(--pad)); margin: 0 auto; }
+.caps footer.foot .epigraph { font-size: 13px; letter-spacing: 0; text-transform: none; }
+
+/* Void */
+body.void { background: #000; color: #fff; --bg: #000; --fg: #fff; --muted: #8c8c8c; color-scheme: dark; transition: background .6s ease, color .6s ease; }
+body.void.lit { background: #fff; color: #000; --bg: #fff; --fg: #000; --muted: #6e6e6e; color-scheme: light; }
+.void main { position: relative; min-height: 100svh; display: flex; flex-direction: column; }
+.void .top { position: absolute; inset: 0 0 auto 0; z-index: 2; }
+.void-stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 56px; padding: 140px var(--pad); text-align: center;
+  font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
+.void-stage[hidden] { display: none; }
+.void-stage h1, .void-stage h2 { margin: 0; max-width: none; font-size: 12px; font-weight: 500; letter-spacing: .14em; line-height: 1.6; }
+.void-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 28px; max-width: 780px; margin: 0; padding: 0; list-style: none; }
+.void-list button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; transition: color .25s; }
+.void-list button:hover, .void-list button:focus-visible { color: var(--fg); }
+.void-open { gap: 28px; }
+.void-open p { margin: 0; max-width: 360px; font-size: 15px; line-height: 1.55; letter-spacing: 0; text-transform: none; }
+.void-actions { display: flex; gap: 32px; }
+.void-actions a, .void-actions button { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+.void-actions .go { text-decoration: underline; text-underline-offset: 6px; }
+.void-foot { display: flex; justify-content: space-between; gap: 24px; padding: 0 var(--pad) 36px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
+.void-foot nav { display: flex; gap: 28px; }
+.void-foot a:hover, .void-actions a:hover, .void-actions button:hover { opacity: .6; }
+@keyframes void-in { from { opacity: 0; } to { opacity: 1; } }
+.void-stage { animation: void-in .5s ease; }
+@media (prefers-reduced-motion: reduce) { body.void { transition: none; } .void-stage { animation: none; } }
+@media (max-width: 639px) { .void-stage { gap: 40px; } .void-list { gap: 0 22px; } .void-foot { flex-direction: column-reverse; gap: 12px; } }
+
+/* Tracklist pages */
+.record { width: 100%; max-width: calc(440px + 2 * var(--pad)); margin: 0 auto; padding: 40px var(--pad) 64px;
+  font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+.cover { aspect-ratio: 1; box-sizing: border-box; padding: 20px; background: var(--fg); color: var(--bg); display: flex; flex-direction: column; justify-content: space-between; }
+.cover-top { display: flex; justify-content: space-between; gap: 16px; }
+.cover-title { font-size: clamp(34px, 9vw, 44px); line-height: 1; letter-spacing: -0.03em; text-transform: none; font-weight: 500; }
+.record h1 { margin: 40px 0 8px; max-width: none; font-size: 12px; font-weight: 500; letter-spacing: .12em; line-height: 1.6; }
+.record .note { margin: 0 0 40px; color: var(--muted); line-height: 1.7; }
+.record h2 { margin: 64px 0 8px; font-size: 12px; font-weight: 500; letter-spacing: .12em; line-height: 1.6; }
+ol.tl { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--fg); }
+ol.tl li { border-bottom: 1px solid var(--line); }
+.trk { display: flex; width: 100%; gap: 20px; align-items: center; min-height: 52px; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; cursor: pointer; }
+.trk-n { width: 22px; flex: none; color: var(--muted); }
+.trk-t { flex: 1; }
+.trk-time { color: var(--muted); text-align: right; }
+.trk:hover .trk-t, .trk:focus-visible .trk-t, .trk[aria-expanded="true"] .trk-t { text-decoration: underline; text-underline-offset: 5px; }
+.trk-body { padding: 0 0 24px 42px; font-size: 14px; line-height: 1.55; letter-spacing: 0; text-transform: none; animation: void-in .35s ease; }
+.trk-body p { margin: 0 0 10px; }
+.trk-body .credit { display: flex; justify-content: space-between; gap: 16px; }
+.trk-cta { display: inline-block; margin-top: 6px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; text-decoration: underline; text-underline-offset: 5px; }
+.trk-cta:hover { opacity: .6; }
+@media (prefers-reduced-motion: reduce) { .trk-body { animation: none; } }
+.credits { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 24px; line-height: 1.5; }
+.credits dt, .credits dd { margin: 0; }
+.credits dd { color: var(--muted); text-align: right; }
+.record .also { margin: 56px 0 0; color: var(--muted); }
+.record .also-links { margin: 14px 0 0; line-height: 2; }
+.record .also-links a:hover, .record .plain:hover { opacity: .6; }
+.record .plain { display: inline-block; margin-top: 32px; text-decoration: underline; text-underline-offset: 5px; }
+.dark.caps { --bg: #000; --line: #2a2a2a; --muted: #9a9a9a; }
+.cover.light { background: #fff; color: #000; }
+body:not(.dark) .cover { background: #000; color: #fff; }
+@media (max-width: 639px) { .void-foot { flex-direction: column; } }
