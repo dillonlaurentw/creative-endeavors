@@ -300,10 +300,11 @@ dialog.viewer button { min-height: 44px; background: none; border: 0; color: #ff
 .void-stage .void-links a:hover { opacity: .6; }
 .flow-top, .flow-title, .flow-close { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
 
-/* Home: no dot. The sections are along the bottom instead; on a phone the email moves down there too. */
+/* Home: no dot. The sections are along the bottom instead; on a phone the email sits under the name. */
 .void .dot, .void .menu { display: none !important; }
-.void-foot .foot-email { display: none; }
 @media (max-width: 639px) {
   .void-foot nav { flex-wrap: wrap; gap: 8px 24px; }
-  .void-foot .foot-email { display: block; }
+  .void .top { flex-direction: column; gap: 6px; }
+  .void .nav { align-items: flex-start; }
+  .void .nav-email { display: inline; color: var(--muted); }
 }
