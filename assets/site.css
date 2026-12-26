@@ -299,3 +299,11 @@ dialog.viewer button { min-height: 44px; background: none; border: 0; color: #ff
 .void-stage .void-links { display: flex; gap: 28px; flex-wrap: wrap; justify-content: center; }
 .void-stage .void-links a:hover { opacity: .6; }
 .flow-top, .flow-title, .flow-close { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
+
+/* Home: no dot. The sections are along the bottom instead; on a phone the email moves down there too. */
+.void .dot, .void .menu { display: none !important; }
+.void-foot .foot-email { display: none; }
+@media (max-width: 639px) {
+  .void-foot nav { flex-wrap: wrap; gap: 8px 24px; }
+  .void-foot .foot-email { display: block; }
+}
