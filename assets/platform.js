@@ -200,29 +200,29 @@
   var FORMS = {
     program: { send: "Send application", company: "Company", companyOptional: true,
       questions: function (slug) { return [
-        q("building", "What are you building?", "area", { required: true, about: true }),
-        q("who_for", whoFor(slug), "text", { required: true, dynamic: true }),
+        q("building", "What are you building?", "area", { required: true, about: true, short: "What you’re building" }),
+        q("who_for", whoFor(slug), "text", { required: true, dynamic: true, short: "Who it’s for" }),
         q("stage", "Where is it now?", "one", { options: ["An idea", "Building it", "Launched", "Growing"], required: true }),
-        q("work_with", "Who in the industry would you most want to work with?", "text", { optional: true })
+        q("work_with", "Who in the industry would you most want to work with?", "text", { optional: true, short: "Who you’d work with" })
       ]; } },
     fund: { send: "Send application", company: "Company", companyOptional: false,
       questions: function () { return [
-        q("building", "What are you building, and why now?", "area", { required: true, about: true }),
-        q("team", "Who’s building it?", "area", { required: true, rows: 3, placeholder: "Names, roles, and your connection to the industry." }),
+        q("building", "What are you building, and why now?", "area", { required: true, about: true, short: "What you’re building" }),
+        q("team", "Who’s building it?", "area", { required: true, rows: 3, placeholder: "Names, roles, and your connection to the industry.", short: "Team" }),
         q("stage", "Where is it now?", "one", { options: ["Pre-product", "Product, early users", "Growing", "Raised before"], required: true }),
-        q("need", "What would help most right now?", "text", { optional: true })
+        q("need", "What would help most right now?", "text", { optional: true, short: "What would help" })
       ]; } },
     partner: { send: "Send", company: "Firm", companyOptional: false,
       questions: function () { return [
-        q("role", "Your role", "text", { required: true }),
-        q("offer", "What could you offer founders?", "many", { options: ["Mentorship", "Pilots and projects", "Access to talent or IP", "Distribution", "Introductions", "Investment"], required: true }),
-        q("building", "How would you like to work with founders?", "area", { required: true, about: true, rows: 4 })
+        q("role", "Your role", "text", { required: true, short: "Role" }),
+        q("offer", "What could you offer founders?", "many", { short: "What you’d offer", options: ["Mentorship", "Pilots and projects", "Access to talent or IP", "Distribution", "Introductions", "Investment"], required: true }),
+        q("building", "How would you like to work with founders?", "area", { required: true, about: true, rows: 4, short: "How you’d work with founders" })
       ]; } },
     investor: { send: "Send", company: "Firm or company", companyOptional: true, industryLabel: "Your industry",
       questions: function () { return [
-        q("role", "What you do in the industry", "text", { required: true, placeholder: "e.g. Label founder, studio executive, creative director" }),
-        q("involve", "How would you want to be involved?", "many", { options: ["Investing", "Advising founders", "Introductions"], required: true }),
-        q("building", "Anything else we should know?", "area", { required: true, about: true, rows: 4 })
+        q("role", "What you do in the industry", "text", { short: "What you do", required: true, placeholder: "e.g. Label founder, studio executive, creative director" }),
+        q("involve", "How would you want to be involved?", "many", { short: "How you’d be involved", options: ["Investing", "Advising founders", "Introductions"], required: true }),
+        q("building", "Anything else we should know?", "area", { required: true, about: true, rows: 4, short: "Anything else" })
       ]; } }
   };
   var INDUSTRY_Q = {
@@ -233,35 +233,54 @@
   };
   var TITLES = { program: "Program application", fund: "Fund application", partner: "Partner application", investor: "Investing in the Fund" };
 
-  /* The application: full screen, one question at a time, like a conversation.
+  var LEADS = {
+    program: "Tell us what you’re building and who it’s for.",
+    fund: "Tell us what you’re building and who’s building it.",
+    partner: "Tell us about your firm and how you’d like to work with founders.",
+    investor: "Tell us about your work in the industry and how you’d like to be involved."
+  };
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+
+  /* The application: full screen, one question at a time.
+     An opening screen, the questions, a review of every answer, then send.
+     Answers are kept on this device as they're typed, so closing it loses nothing;
+     if sending fails they can go by email instead.
      opts: kind, industry (a slug, "other", or empty to ask), title (shown at the top). */
   function openApply(opts) {
     var spec = FORMS[opts.kind], fixed = opts.industry && opts.industry !== "other";
     var A = { industry: fixed ? opts.industry : (opts.industry === "other" ? "other" : "") };
-    var industryName = fixed && industry(opts.industry) ? industry(opts.industry).name : "";
+    var title = opts.title || TITLES[opts.kind];
 
     // Every question, in order. when(): only asked if it applies.
     var steps = [];
-    if (!fixed) steps.push({ key: "industry", label: INDUSTRY_Q[opts.kind], type: "one", required: true, when: function () { return opts.industry !== "other"; },
+    if (!fixed) steps.push({ key: "industry", label: INDUSTRY_Q[opts.kind], short: "Industry", type: "one", required: true, when: function () { return opts.industry !== "other"; },
       options: data.filter(function (i) { return opts.kind !== "program" || i.program.status !== "closed"; }).map(function (i) { return [i.slug, i.name]; })
         .concat(opts.kind === "fund" || opts.kind === "investor" ? [["", "More than one"]] : []).concat([["other", "Something else"]]) });
-    steps.push({ key: "other", label: "Which industry?", type: "text", required: true, placeholder: "e.g. Publishing, sports, architecture", when: function () { return A.industry === "other"; } });
-    steps.push({ key: "name", label: "First, what’s your name?", type: "text", required: true, autocomplete: "name" });
-    steps.push({ key: "email", label: "And your email?", help: "We reply here.", type: "email", required: true, autocomplete: "email" });
-    steps.push({ key: "company", label: spec.company === "Firm" ? "Which firm are you with?" : spec.company === "Firm or company" ? "Which firm or company are you with?" : "What’s the company called?", type: "text", required: !spec.companyOptional, autocomplete: "organization" });
-    steps.push({ key: "website", label: "Website?", type: "url", placeholder: "https://", required: false });
+    steps.push({ key: "other", label: "Which industry?", short: "Industry", type: "text", required: true, placeholder: "e.g. Publishing, sports, architecture", when: function () { return A.industry === "other"; } });
+    steps.push({ key: "name", label: "First, what’s your name?", short: "Name", type: "text", required: true, autocomplete: "name" });
+    steps.push({ key: "email", label: "And your email?", short: "Email", help: "We reply here.", type: "email", required: true, autocomplete: "email" });
+    steps.push({ key: "company", short: spec.company, label: spec.company === "Firm" ? "Which firm are you with?" : spec.company === "Firm or company" ? "Which firm or company are you with?" : "What’s the company called?", type: "text", required: !spec.companyOptional, autocomplete: "organization" });
+    steps.push({ key: "website", label: "Website?", short: "Website", type: "url", placeholder: "https://", required: false });
     spec.questions(A.industry).forEach(function (qq) {
       steps.push({ key: qq.key, label: qq.label, type: qq.type, options: qq.options && qq.options.map(function (o) { return [o, o]; }), required: !!qq.required,
-        placeholder: qq.placeholder, about: qq.about, dynamic: qq.dynamic });
+        placeholder: qq.placeholder, about: qq.about, dynamic: qq.dynamic, short: qq.short });
     });
+
+    // Answers so far, kept on this device for a month.
+    var DRAFT = "ce.apply." + opts.kind + "." + (opts.industry || "any");
+    var draft = null;
+    try { draft = JSON.parse(localStorage.getItem(DRAFT)); } catch (e) {}
+    if (draft && (!draft.A || Date.now() - draft.t > 30 * 864e5)) draft = null;
+    function keep() { try { localStorage.setItem(DRAFT, JSON.stringify({ A: A, at: at, t: Date.now() })); } catch (e) {} }
+    function forget() { try { localStorage.removeItem(DRAFT); } catch (e) {} }
 
     // The screen.
     var last = document.activeElement;
-    var dlg = el("dialog", "flow"); dlg.setAttribute("aria-label", opts.title || TITLES[opts.kind]);
+    var dlg = el("dialog", "flow"); dlg.setAttribute("aria-label", title);
     var top = el("div", "flow-top"), bar = el("div", "flow-bar"), fill = el("span");
     bar.appendChild(fill);
     var close = el("button", "flow-close", "Close"); close.type = "button";
-    top.append(el("p", "flow-title", opts.title || TITLES[opts.kind]), close);
+    top.append(el("p", "flow-title", title), close);
     var stage = el("div", "flow-stage");
     var nav = el("div", "flow-nav"), up = el("button", "", "↑"), down = el("button", "", "↓");
     up.type = down.type = "button"; up.setAttribute("aria-label", "Previous question"); down.setAttribute("aria-label", "Next question");
@@ -271,16 +290,43 @@
     document.documentElement.classList.add("flow-open");
     dlg.showModal();
 
-    var at = -1, sending = false;
+    var at = -1, sending = false, reviewing = false;
     function live() { return steps.filter(function (st) { return !st.when || st.when(); }); }
     function ask(st) { return st.dynamic && st.key === "who_for" ? whoFor(A.industry) : st.label; }
+    function shown(st) {
+      var v = A[st.key];
+      if (st.type === "one") { var o = st.options.filter(function (x) { return x[0] === v; })[0]; return o && (v !== "" || A[st.key + "_set"]) ? o[1] : ""; }
+      return (v || "").trim();
+    }
+    function row() { var r = el("div", "flow-row"); for (var i = 0; i < arguments.length; i++) r.appendChild(arguments[i]); return r; }
+    function button(text, cls, fn) { var b = el("button", "btn flow-ok" + (cls ? " " + cls : ""), text); b.type = "button"; if (fn) b.onclick = fn; return b; }
+    function show(box) { stage.replaceChildren(box); stage.scrollTop = 0; }
+
+    // Opening screen: what it is and how long it takes, or where they left off.
+    function intro() {
+      at = -1; nav.hidden = true; fill.style.width = "0%";
+      var n = live().length, box = el("div", "flow-step flow-intro");
+      box.append(el("h2", "flow-q", LEADS[opts.kind]),
+        el("p", "flow-help", n + " questions · About " + Math.max(2, Math.round(n / 3)) + " minutes · We reply by email"));
+      if (draft) {
+        var go = button("Continue", "solid", function () { A = draft.A; draft = null; var l = live(); if (A._review) review(); else render(Math.min(Math.max(0, draft_at), l.length - 1), 1); });
+        var draft_at = draft.at;
+        var fresh = button("Start over", "", function () { forget(); draft = null; intro(); });
+        box.append(el("p", "flow-help flow-resume", "You started this before. Your answers are saved on this device."), row(go, fresh));
+        show(box); go.focus();
+      } else {
+        var start = button("Start", "solid", function () { render(0, 1); });
+        box.appendChild(row(start, el("span", "flow-hint", "press Enter ↵")));
+        show(box); start.focus();
+      }
+    }
 
     function render(i, dir) {
-      var list = live(); at = i; var st = list[i];
+      var list = live(); at = i; var st = list[i]; nav.hidden = false;
       fill.style.width = Math.round(i / list.length * 100) + "%";
       up.disabled = i === 0;
       var box = el("form", "flow-step" + (dir < 0 ? " back" : "")); box.noValidate = true;
-      var num = el("p", "flow-num", (i + 1) + " →");
+      var num = el("p", "flow-num", pad2(i + 1) + " / " + pad2(list.length));
       var h = el("h2", "flow-q", ask(st)); h.id = "flow-q";
       box.append(num, h);
       if (st.help) box.appendChild(el("p", "flow-help", st.help));
@@ -297,8 +343,8 @@
           b.setAttribute(st.type === "one" ? "aria-checked" : "aria-pressed", String(!!on));
           if (st.type === "one") b.setAttribute("role", "radio");
           b.onclick = function () {
-            if (st.type === "one") { A[st.key] = o[0]; A[st.key + "_set"] = true; [].forEach.call(control.children, function (c) { c.setAttribute("aria-checked", String(c === b)); }); setTimeout(next, 260); }
-            else { b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true")); A[st.key] = [].filter.call(control.children, function (c) { return c.getAttribute("aria-pressed") === "true"; }).map(function (c) { return c.dataset.v; }).join(", "); }
+            if (st.type === "one") { A[st.key] = o[0]; A[st.key + "_set"] = true; keep(); [].forEach.call(control.children, function (c) { c.setAttribute("aria-checked", String(c === b)); }); setTimeout(next, 260); }
+            else { b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true")); A[st.key] = [].filter.call(control.children, function (c) { return c.getAttribute("aria-pressed") === "true"; }).map(function (c) { return c.dataset.v; }).join(", "); msg.textContent = ""; keep(); }
           };
           control.appendChild(b);
         });
@@ -309,9 +355,9 @@
         else control.rows = 3;
         control.value = A[st.key] || ""; control.setAttribute("aria-labelledby", "flow-q");
         control.maxLength = st.type === "area" ? 5000 : st.key === "email" ? 320 : st.key === "website" ? 500 : 200;
-        control.placeholder = st.placeholder || (st.type === "area" ? "Type your answer here…" : "Type your answer here…");
+        control.placeholder = st.placeholder || "Type your answer here…";
         if (st.autocomplete) control.autocomplete = st.autocomplete;
-        control.oninput = function () { A[st.key] = control.value; msg.textContent = ""; if (st.type === "area") grow(); };
+        control.oninput = function () { A[st.key] = control.value; msg.textContent = ""; keep(); if (st.type === "area") grow(); };
         function grow() { control.style.height = "auto"; control.style.height = Math.min(control.scrollHeight, window.innerHeight * 0.4) + "px"; }
         if (st.type === "area") {
           control.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); next(); } });
@@ -320,14 +366,13 @@
       }
       box.appendChild(control);
       var isLast = i === list.length - 1;
-      var go = el("button", "btn solid flow-ok", isLast ? "Submit" : "OK"); go.type = "submit";
+      var go = el("button", "btn solid flow-ok", reviewing ? "Back to review" : isLast ? "Review" : "OK"); go.type = "submit";
       var hint = el("span", "flow-hint", st.type === "area" ? "Enter ↵ to continue · Shift + Enter for a new line" : "press Enter ↵");
-      var row = el("div", "flow-row"); row.append(go, hint);
-      if (!(st.type === "one" && !isLast)) box.appendChild(row);
+      if (!(st.type === "one" && !isLast && !reviewing)) box.appendChild(row(go, hint));
       box.appendChild(msg);
       box.onsubmit = function (e) { e.preventDefault(); next(); };
       box.show = function (t) { msg.textContent = t; };
-      stage.replaceChildren(box);
+      show(box); keep();
       if (control.tagName === "DIV") control.tabIndex = -1; // letters pick an answer; Tab moves through them
       control.focus({ preventScroll: true });
     }
@@ -343,21 +388,63 @@
     }
 
     function next() {
-      if (sending) return;
+      if (sending || at < 0) return;
       var list = live(), st = list[at], problem = check(st);
-      if (problem) return stage.firstChild.show(problem);
-      if (at < live().length - 1) return render(at + 1, 1);
-      submit();
+      if (problem) return stage.firstChild.show && stage.firstChild.show(problem);
+      // From the review, an edited answer goes back to it, unless it opened a question that still needs answering.
+      if (reviewing) { var gap = live().filter(function (x) { return check(x); })[0]; return gap ? render(live().indexOf(gap), 1) : review(); }
+      if (at < list.length - 1) return render(at + 1, 1);
+      review();
     }
     function prev() { if (at > 0) render(at - 1, -1); }
 
+    // Every answer on one screen, each one a track to tap and change.
+    function review() {
+      at = -2; reviewing = true; A._review = true; keep(); nav.hidden = true; fill.style.width = "100%";
+      var box = el("div", "flow-step flow-review");
+      box.append(el("p", "flow-num", "Review"), el("h2", "flow-q", "Check your answers"), el("p", "flow-help", "Tap any answer to change it."));
+      var ol = el("ol", "tl flow-answers");
+      live().forEach(function (st, n) {
+        var li = el("li"), b = el("button", "trk"); b.type = "button";
+        var t = el("span", "trk-t"); t.append(el("span", "flow-a-q", st.short || ask(st)), el("span", "flow-a", shown(st) || "—"));
+        b.append(el("span", "trk-n", pad2(n + 1)), t, el("span", "trk-time", "Edit"));
+        b.onclick = function () { render(n, -1); };
+        li.appendChild(b); ol.appendChild(li);
+      });
+      var msg = el("p", "flow-msg"); msg.setAttribute("role", "status");
+      var send = button("Send application", "solid flow-send", submit);
+      var alt = el("div", "flow-alt"); alt.hidden = true;
+      box.append(ol, row(send), msg, alt);
+      box.show = function (t, offerEmail) { msg.textContent = t; alt.hidden = !offerEmail; };
+      show(box); send.focus({ preventScroll: true });
+      box.alt = alt;
+    }
+
+    // The application as plain text, for email or the clipboard.
+    function asText() {
+      return [title].concat(live().map(function (st) { return (st.short || ask(st)) + ":\n" + (shown(st) || "—"); })).join("\n\n");
+    }
+    function offerEmail(box) {
+      var body = asText();
+      var mail = el("a", "plain", "Send it by email instead");
+      mail.href = "mailto:" + EMAIL + "?subject=" + encodeURIComponent(title + (A.name ? " · " + A.name.trim() : "")) + "&body=" + encodeURIComponent(body);
+      var copy = el("button", "plain", "Copy my answers"); copy.type = "button";
+      copy.onclick = function () {
+        (navigator.clipboard ? navigator.clipboard.writeText(body) : Promise.reject()).then(function () { copy.textContent = "Copied"; }, function () { copy.textContent = "Couldn’t copy"; });
+      };
+      box.alt.replaceChildren(mail, copy);
+    }
+
     function submit() {
-      sending = true; stage.firstChild.show("Sending…");
+      if (sending) return;
+      var box = stage.firstChild;
+      sending = true; box.show("Sending…");
       var answers = {}, about = "", ind = A.industry === "other" ? "" : A.industry;
       spec.questions(A.industry).forEach(function (qq) {
         var v = (A[qq.key] || "").trim(); if (!v) return;
-        if (qq.about) about = v; else answers[qq.label] = v;
+        if (qq.about) about = v; else answers[qq.key === "who_for" ? whoFor(A.industry) : qq.label] = v;
       });
+      function failed(t) { sending = false; offerEmail(box); box.show(t + " Your answers are saved on this device.", true); }
       fetch(CE.url + "/rest/v1/rpc/ce_apply", {
         method: "POST", headers: { apikey: CE.key, "Content-Type": "application/json" },
         body: JSON.stringify({ p_kind: opts.kind, p_industry: ind || null, p_name: A.name.trim(), p_email: A.email.trim(),
@@ -366,21 +453,20 @@
       }).then(function (r) {
         if (r.ok) return thanks();
         return r.json().catch(function () { return {}; }).then(function (b) {
-          sending = false;
-          if (r.status === 404) return stage.firstChild.show("Applications aren’t open online yet. Email " + EMAIL + " instead.");
-          stage.firstChild.show((b && b.message && /Too many/.test(b.message)) ? b.message : "That didn’t send. Try again, or email " + EMAIL + ".");
+          if (r.status === 404) return failed("Online applications aren’t open yet.");
+          failed((b && b.message && /Too many/.test(b.message)) ? b.message : "That didn’t send.");
         });
-      }).catch(function () { sending = false; stage.firstChild.show("That didn’t send. Check your connection and try again."); });
+      }).catch(function () { failed("That didn’t send. Check your connection and try again."); });
     }
 
     function thanks() {
-      fill.style.width = "100%"; nav.hidden = true;
+      forget(); fill.style.width = "100%"; nav.hidden = true;
       var box = el("div", "flow-step flow-done");
-      box.append(el("h2", "flow-q", "Thanks" + (A.name ? ", " + A.name.trim().split(/\s+/)[0] : "") + ". We’ve got it."),
-        el("p", "flow-help", "We read every one and reply by email."));
-      var b = el("button", "btn solid flow-ok", "Done"); b.type = "button"; b.onclick = shut;
-      var row = el("div", "flow-row"); row.appendChild(b); box.appendChild(row);
-      stage.replaceChildren(box); b.focus();
+      box.append(el("p", "flow-num", "Received"),
+        el("h2", "flow-q", "Thanks" + (A.name ? ", " + A.name.trim().split(/\s+/)[0] : "") + ". We’ve got it."),
+        el("p", "flow-help", "We read every one and reply by email" + (A.email ? " to " + A.email.trim() : "") + "."));
+      var b = button("Done", "solid", shut);
+      box.appendChild(row(b)); show(box); b.focus();
     }
 
     function shut() {
@@ -391,13 +477,13 @@
     dlg.addEventListener("cancel", function (e) { e.preventDefault(); shut(); });
     dlg.addEventListener("keydown", function (e) {
       if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
-      var st = live()[at]; if (!st || !(st.type === "one" || st.type === "many")) return;
+      var st = at >= 0 && live()[at]; if (!st || !(st.type === "one" || st.type === "many")) return;
       var n = e.key.length === 1 ? e.key.toUpperCase().charCodeAt(0) - 65 : -1;
       var btn = stage.querySelectorAll(".flow-choice")[n];
       if (btn) { e.preventDefault(); btn.click(); }
       else if (e.key === "Enter" && e.target.classList.contains("flow-choice") === false) { e.preventDefault(); next(); }
     });
-    render(0, 1);
+    intro();
   }
 
   var hashOpened = false;

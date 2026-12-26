@@ -294,7 +294,7 @@ async function handle(route) {
   // Steps through an application, one question at a time. Each item answers one question:
   // a string is typed ('' skips an optional one), {choose: 'Music'} picks one, {choose: ['A', 'B']} picks several.
   async function flow(page, items) {
-    await page.waitForSelector('dialog.flow .flow-step');
+    await page.waitForSelector('dialog.flow .flow-intro'); await page.click('.flow-intro .flow-ok');
     for (const it of items) {
       const before = await page.textContent('.flow-num');
       if (typeof it === 'string') { await page.fill('.flow-input', it); await page.press('.flow-input', 'Enter'); }
@@ -302,6 +302,7 @@ async function handle(route) {
       else { await page.locator('.flow-choice', { hasText: it.choose }).first().click(); }
       await page.waitForFunction(b => { const n = document.querySelector('.flow-num'); return !n || n.textContent !== b || document.querySelector('.flow-done'); }, before);
     }
+    await page.waitForSelector('.flow-review'); await page.click('.flow-send');
     await page.waitForSelector('.flow-done');
     await page.click('.flow-done .flow-ok'); await page.waitForSelector('dialog.flow', { state: 'detached' });
   }
@@ -344,10 +345,15 @@ async function handle(route) {
   await ap.click('#open-partner'); await ap.waitForSelector('dialog.flow');
   ok((await ap.textContent('.flow-title')) === 'Partner application', 'homepage opens the partner application');
   await ap.click('.flow-close'); await ap.waitForSelector('dialog.flow', { state: 'detached' });
-  await ap.goto('about:blank'); await ap.goto('http://localhost:8766/#program'); await ap.waitForSelector('dialog.flow .flow-choice');
+  await ap.goto('about:blank'); await ap.goto('http://localhost:8766/#program'); await ap.waitForSelector('dialog.flow .flow-intro'); await ap.click('.flow-intro .flow-ok'); await ap.waitForSelector('dialog.flow .flow-choice');
   await ap.locator('.flow-choice', { hasText: 'Gaming' }).click();
   for (const t of ['Kai', 'kai@example.com', '', '', 'Level design tools.']) { const b = await ap.textContent('.flow-num'); await ap.fill('.flow-input', t); await ap.press('.flow-input', 'Enter'); await ap.waitForFunction(x => document.querySelector('.flow-num').textContent !== x, b); }
   ok((await ap.textContent('.flow-q')).startsWith('Who in gaming is it for'), 'program question follows the industry picked');
+  await ap.keyboard.press('Escape'); await ap.waitForSelector('dialog.flow', { state: 'detached' });
+  // Closing keeps the answers; reopening picks up at the same question.
+  await ap.goto('about:blank'); await ap.goto('http://localhost:8766/#program'); await ap.waitForSelector('.flow-intro >> text=Continue');
+  await ap.click('text=Continue'); await ap.waitForSelector('.flow-q');
+  ok((await ap.textContent('.flow-q')).startsWith('Who in gaming is it for'), 'a closed application picks up where it left off');
   await ap.keyboard.press('Escape'); await ap.waitForSelector('dialog.flow', { state: 'detached' });
   await ap.close();
   await go('#applications', 'text=Ava Brooks');
