@@ -17,11 +17,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=20">
+<link rel="stylesheet" href="/assets/site.css?v=21">
 </head>
 <body class="caps">
 <script src="/assets/ce.js?v=3"></script>
-<script src="/assets/platform.js?v=18"></script>
+<script src="/assets/platform.js?v=19"></script>
 <main class="record">
   <div id="cover"></div>
   <h1 data-content="events.lede">Events</h1>
@@ -39,7 +39,13 @@
    until the end of its day); Past lists the latest first. Each event is a track. */
 (function () {
   var el = CEP.el, $ = function (id) { return document.getElementById(id); };
-  $("cover").appendChild(CEP.cover({ top: ["Creative Endeavors", "Live"], title: "Events" }));
+  // The cover is the poster of the next event, else the latest one; a plain cover until there is one.
+  function setCover(e) {
+    var c = $("cover"); c.replaceChildren();
+    if (e && e.cover_url) { var img = CEP.el("img", "event-cover"); img.src = e.cover_url; img.alt = e.title + " poster"; c.appendChild(img); }
+    else c.appendChild(CEP.cover({ top: ["Creative Endeavors", "Live"], title: "Events" }));
+  }
+  setCover(null);
   var dateOpts = { weekday: "short", month: "long", day: "numeric", year: "numeric" };
   function finish(e) {
     if (e.ends_at) return new Date(e.ends_at);
@@ -76,6 +82,7 @@
     var past = rows.filter(function (e) { return finish(e) <= now; }).reverse();
     fill("upcoming", up, false, NONE);
     fill("past", past, true, "Past events will appear here.");
+    setCover(up.filter(function (e) { return e.cover_url; })[0] || past.filter(function (e) { return e.cover_url; })[0]);
   }
   $("upcoming").hidden = true; $("upcoming-none").hidden = false; $("upcoming-none").textContent = "Loading\u2026";
   CE.get("ce_events?select=slug,title,starts_at,ends_at,venue,city,description,cover_url,photos,story&published=is.true&order=starts_at.asc")

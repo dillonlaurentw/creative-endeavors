@@ -8,7 +8,7 @@
    show the DEFAULTS below instead: the industries, each with its program opening soon and no partners yet. */
 (function () {
   var EMAIL = "hello@creativeendeavors.xyz";
-  var SECTIONS = [["/industries/", "Industries"], ["/fund/", "Fund"], ["/events/", "Events"], ["/sign-in/", "Sign in"]];
+  var SECTIONS = [["/industries/", "Industries"], ["/fund/", "Fund"], ["/events/", "Events"], ["/partners/", "Partners"], ["/sign-in/", "Sign in"]];
 
   function ex(slug, name, line, status, field, partners) {
     return { slug: slug, name: name, line: line,
@@ -149,7 +149,7 @@
     tracks.forEach(function (t, k) {
       var li = el("li"), id = "trk-" + (++tlCount);
       var row = el(t.href ? "a" : "button", "trk");
-      if (t.href) row.href = t.href; else { row.type = "button"; row.setAttribute("aria-controls", id); }
+      if (t.href) row.href = t.href; else { row.type = "button"; if (!t.onclick) row.setAttribute("aria-controls", id); }
       row.append(el("span", "trk-n", String(k + 1).padStart(2, "0")), el("span", "trk-t", t.name), el("span", "trk-time", t.time || ""));
       li.appendChild(row);
       if (t.onclick) row.addEventListener("click", t.onclick);

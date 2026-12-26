@@ -321,7 +321,7 @@ async function handle(route) {
 
   // Partners apply from an industry page.
   await ap.goto('http://localhost:8766/industries/industry/?i=gaming'); await ap.waitForSelector('.trk');
-  await ap.click('.trk >> text=Partners'); await ap.click('text=Become a partner');
+  await ap.click('.trk >> text=Partners');
   await flow(ap, ['Priya Shah', 'priya@example.com', 'Arcfield Games', '', 'Head of partnerships', { choose: ['Mentorship', 'Pilots and projects'] }, 'We’d like to give founders early access to our engine team.']);
   ok(last().kind === 'partner' && last().industry_id === db.ce_industries.find(i => i.slug === 'gaming').id && last().answers['What could you offer founders?'] === 'Mentorship, Pilots and projects', 'partner applies from the industry page with what they offer');
   ok(ap.url().includes('/industries/industry/'), 'stays on the industry page');

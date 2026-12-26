@@ -17,11 +17,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=20">
+<link rel="stylesheet" href="/assets/site.css?v=21">
 </head>
 <body class="caps">
 <script src="/assets/ce.js?v=3"></script>
-<script src="/assets/platform.js?v=18"></script>
+<script src="/assets/platform.js?v=19"></script>
 <main class="record" id="page">
   <div id="cover"></div>
   <h1 id="name">&nbsp;</h1>
@@ -56,6 +56,8 @@
 
     var st = i.program.status, open = st === "open", closed = st === "closed";
     var apply = { kind: "program", industry: i.slug, hash: "apply", title: i.name + " program" + (open ? "" : " \u00b7 applying early") };
+    var partnerApply = { kind: "partner", industry: i.slug, title: "Partner application \u00b7 " + i.name };
+    if (location.hash === "#partner" && !draw.opened) { draw.opened = true; setTimeout(function () { CEP.openApply(partnerApply); }, 0); }
     var partnerBody = i.partners.length
       ? i.partners.map(function (p) {
           var d = el("p", "credit"); d.append(el("span", "", p.name || p.kind), el("span", "", p.name ? (p.kind || "") : ""));
@@ -67,8 +69,11 @@
         body: closed ? "No program open in " + i.name + " right now." : (i.program.about || "Work directly with leading firms and professionals in " + i.name + "."),
         cta: closed ? null : { text: open ? "Apply" : "Apply early", apply: apply } },
       { name: "Who it\u2019s for", body: i.line },
-      { name: "Partners", time: i.partners.length ? String(i.partners.length) : "Announced soon", body: partnerBody,
-        cta: { text: "Become a partner", apply: { kind: "partner", industry: i.slug, hash: "partner", title: "Partner application \u00b7 " + i.name } } }
+      // With no partners yet, Partners goes straight to the partner application.
+      i.partners.length
+        ? { name: "Partners", time: String(i.partners.length), body: partnerBody,
+            cta: { text: "Become a partner", apply: partnerApply } }
+        : { name: "Partners", time: "Become a partner", onclick: function () { CEP.openApply(partnerApply); } }
     ];
     if (!closed) tracks.push({ name: "Apply", body: "A few questions, one at a time. It takes about three minutes.", cta: { text: "Start your application", apply: { kind: "program", industry: i.slug, title: apply.title } } });
     CEP.tracklist($("tracks"), tracks, 0);

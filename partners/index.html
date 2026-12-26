@@ -1,24 +1,36 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="light" />
-    <meta name="theme-color" content="#ffffff" />
-    <meta name="description" content="Creative Endeavors is an independent organization founded on the belief that creativity is fundamental to shaping the future of business, technology, and culture." />
-    <meta property="og:url" content="https://creativeendeavors.xyz/partners/" />
-    <link rel="canonical" href="https://creativeendeavors.xyz/partners/" />
-    <meta property="og:site_name" content="Creative Endeavors" />
-    <meta property="og:type" content="website" />
-    <title>Partners · Creative Endeavors</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;0,500;1,400&display=swap" />
-    <script type="module" crossorigin src="/community-assets/community-CIGSf3ZH.js"></script>
-    <link rel="stylesheet" crossorigin href="/community-assets/community-CesReJ4p.css">
-    <link rel="stylesheet" href="/assets/members.css?v=1">
-  </head>
-  <body>
-    <div id="root"></div>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="For firms and industry professionals who want to work with the founders building for their industry.">
+<meta property="og:title" content="Partners · Creative Endeavors">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Creative Endeavors">
+<meta property="og:url" content="https://creativeendeavors.xyz/partners/">
+<link rel="canonical" href="https://creativeendeavors.xyz/partners/">
+<title>Partners · Creative Endeavors</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/site.css?v=21">
+</head>
+<body class="caps">
+<script src="/assets/ce.js?v=3"></script>
+<script src="/assets/platform.js?v=19"></script>
+<main class="record">
+  <div id="cover"></div>
+  <h1>Partners</h1>
+  <p class="note">For firms and industry professionals who want to work with the founders building for their industry</p>
+  <a class="plain" id="apply" href="/partners/" style="margin-top:0">Become a partner</a>
+</main>
+<script>
+/* Partners go straight to the partner application. Closing it leaves this page, with a way back in. */
+document.getElementById("cover").appendChild(CEP.cover({ top: ["Creative Endeavors", "Partners"], title: "Partners" }));
+CEP.opener(document.getElementById("apply"), { kind: "partner" });
+CEP.ready.then(function () { CEP.openApply({ kind: "partner" }); });
+</script>
+</body>
 </html>
