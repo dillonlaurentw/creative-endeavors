@@ -12,3 +12,4 @@
 #root footer { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
 #root footer p.italic { font-size: 13px; letter-spacing: 0; text-transform: none; }
 #root footer > * { max-width: 440px; margin-left: auto; margin-right: auto; }
+@media (min-width: 768px) { #root footer > * { max-width: none; margin-left: 0; margin-right: 0; } #root footer p.italic { max-width: 30rem; } }

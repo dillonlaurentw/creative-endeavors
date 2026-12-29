@@ -344,3 +344,9 @@ dialog.flow .btn { border-radius: 0; font-size: 12px; letter-spacing: .14em; tex
 @media (max-width: 600px) { .flow-review { padding-top: 0; } .flow-stage:has(.flow-review) { padding-top: 24px; } }
 .flow-stage:has(.flow-review) { align-items: start; }
 .flow-intro .flow-help:not(.flow-resume) { margin-top: 14px; }
+
+/* On a computer the footer sits in the bottom-left corner, in line with the name at the top. */
+@media (min-width: 768px) {
+  .caps footer.foot .wrap { max-width: none; margin: 0; }
+  .caps footer.foot .epigraph { max-width: 30rem; }
+}
